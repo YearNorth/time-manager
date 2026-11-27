@@ -10,6 +10,9 @@
 #pragma once
 
 #include <QByteArray>
+#include <QHash>
+#include <QStringList>
+#include <QRectF>
 #include <QString>
 #include <QTime>
 #include <QVector>
@@ -39,7 +42,7 @@ enum class TimeFormat {
 enum class Phase { Normal, Warning, Danger, Overtime };
 
 struct Timer {
-	QString id; // Stable: sources, hotkeys and (later) other plugins refer to it.
+	QString id; // Stable: the saved selection and (later) other plugins refer to it.
 	QString name;
 	TimerKind kind = TimerKind::Countdown;
 	qint64 durationMs = 5 * 60 * 1000;
@@ -49,6 +52,7 @@ struct Timer {
 	bool overtime = true;             // After zero: count over time (-00:12), or stop at 00:00.
 	TimeFormat format = TimeFormat::Auto;
 	bool clockSeconds = true; // The clock with seconds (14:30:05) or without (14:30).
+	QString styleId;          // How the TimeManager source shows it.
 
 	// Run state: elapsed time before the current run, and the steady time the run started at.
 	bool running = false;
@@ -80,13 +84,58 @@ struct Timer {
 // 05:00 until five minutes have fully gone, and reaches 00:00 exactly at zero.
 QString formatDuration(qint64 ms, TimeFormat format, bool roundUp);
 
+// The time of day, "14:30:05" or "14:30".
+QString clockText(const Now &now, bool seconds);
+
+// What a style places on the source: the selected timer's time and name, the message to the
+// speaker and the time of day. Every style has the four, each shown or not.
+enum class ElementKind { Time, Name, Message, Clock };
+constexpr int elementKinds = 4;
+enum class Align { Left, Center, Right };
+
+struct Element {
+	ElementKind kind = ElementKind::Time;
+	bool visible = true;
+	QRectF rect; // In the style's pixels. The text is centred vertically and shrunk to fit.
+	QString font = QStringLiteral("Arial");
+	int size = 120; // Points at the style's size.
+	bool bold = true;
+	Align align = Align::Center;
+	QString color = QStringLiteral("#ffffff");
+	// The time only: its colour after the warning, near the end and over time.
+	QString warningColor = QStringLiteral("#ffb020");
+	QString dangerColor = QStringLiteral("#e0393a");
+	QString overtimeColor = QStringLiteral("#e0393a");
+	bool seconds = true; // The clock only.
+};
+
+// A layout of the source, chosen per timer, as QuickOverlay's styles per rundown row. Positions
+// are in the style's pixels (1920 x 1080 by default) and scaled to the OBS canvas.
+struct Style {
+	QString id;
+	QString name;
+	int width = 1920;
+	int height = 1080;
+	QVector<Element> elements; // One per kind, in ElementKind order: also the drawing order.
+
+	Element &element(ElementKind kind) { return elements[int(kind)]; }
+	const Element &element(ElementKind kind) const { return elements[int(kind)]; }
+};
+
+// The preset styles: "speaker" (a stage timer on the whole screen) and "corner" (small, for the
+// stream). Their names in OBS's language are set by the plugin at load.
+QStringList presetStyleKeys();
+void setPresetStyleNames(const QHash<QString, QString> &names);
+Style presetStyle(const QString &key);
+
 struct Message {
 	QString text;
 	bool visible = false;
 };
 
 struct Project {
-	static constexpr int formatVersion = 1;
+	static constexpr int formatVersion = 2;
+	QVector<Style> styles;
 	QVector<Timer> timers;
 	Message message;
 	QString selectedId;
@@ -94,10 +143,15 @@ struct Project {
 	Timer *find(const QString &id);
 	const Timer *find(const QString &id) const;
 	int indexOf(const QString &id) const;
+	Style *findStyle(const QString &id);
+	const Style *findStyle(const QString &id) const;
+	// The style a timer uses: its own, or the first one if it is gone.
+	const Style *styleOf(const Timer &timer) const;
 
 	// Saved with the scene collection. A running timer is saved as the wall time it started at.
 	QByteArray toJson(const Now &now) const;
-	// Empty or unreadable data gives the default project: one five-minute countdown.
+	// Empty or unreadable data gives the default project: one five-minute countdown, with the
+	// preset styles.
 	static Project fromJson(const QByteArray &json, const Now &now);
 	static Project defaults();
 };

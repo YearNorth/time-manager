@@ -37,7 +37,8 @@ qint64 msOf(const QTimeEdit *edit)
 }
 } // namespace
 
-TimerDialog::TimerDialog(const Timer &timer, const QString &title, QWidget *parent) : QDialog(parent), timer_(timer)
+TimerDialog::TimerDialog(const Timer &timer, const QVector<Style> &styles, const QString &title, QWidget *parent)
+	: QDialog(parent), timer_(timer)
 {
 	setWindowTitle(title);
 	setStyleSheet(look::styleSheet());
@@ -52,6 +53,11 @@ TimerDialog::TimerDialog(const Timer &timer, const QString &title, QWidget *pare
 	kind_->addItem(text("Timer.Kind.Target"), int(TimerKind::Target));
 	kind_->addItem(text("Timer.Kind.Clock"), int(TimerKind::Clock));
 	kind_->setCurrentIndex(kind_->findData(int(timer.kind)));
+	style_ = new QComboBox;
+	style_->setToolTip(text("Timer.Style.Tip"));
+	for (const auto &s : styles)
+		style_->addItem(s.name, s.id);
+	style_->setCurrentIndex(qMax(0, style_->findData(timer.styleId)));
 	duration_ = durationEdit(timer.durationMs, QStringLiteral("HH:mm:ss"));
 	target_ = new QTimeEdit(timer.target);
 	target_->setDisplayFormat(QStringLiteral("HH:mm:ss"));
@@ -71,6 +77,7 @@ TimerDialog::TimerDialog(const Timer &timer, const QString &title, QWidget *pare
 
 	form_->addRow(text("Timer.Name"), name_);
 	form_->addRow(text("Timer.Kind"), kind_);
+	form_->addRow(text("Timer.Style"), style_);
 	form_->addRow(text("Timer.Duration"), duration_);
 	form_->addRow(text("Timer.Target"), target_);
 	form_->addRow(text("Timer.Warning"), warning_);
@@ -109,6 +116,7 @@ Timer TimerDialog::timer() const
 	Timer t = timer_;
 	t.name = name_->text().trimmed().isEmpty() ? timer_.name : name_->text().trimmed();
 	t.kind = TimerKind(kind_->currentData().toInt());
+	t.styleId = style_->currentData().toString();
 	t.durationMs = msOf(duration_);
 	t.target = target_->time();
 	t.warningMs = msOf(warning_);

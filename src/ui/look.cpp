@@ -87,6 +87,7 @@ namespace icon {
 const char *info = LINE(R"(<circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4.2"/><circle cx="8" cy="4.9" r=".45"/>)");
 const char *plus = LINE(R"(<path d="M8 3v10M3 8h10"/>)");
 const char *minus = LINE(R"(<path d="M3 8h10"/>)");
+const char *editor = LINE(R"(<path d="M8 2.2l6 3.1-6 3.1-6-3.1z"/><path d="M2 8.2l6 3.1 6-3.1M2 11l6 3.1 6-3.1"/>)");
 // A pencil: edit the timer.
 const char *edit = LINE(R"(<path d="M10.6 2.6l2.8 2.8-7.9 7.9H2.7v-2.8z"/><path d="M9.2 4l2.8 2.8"/>)");
 const char *trash =

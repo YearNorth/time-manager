@@ -25,7 +25,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include "controller/timer-controller.hpp"
 #include "obs/board.hpp"
-#include "obs/text-sources.hpp"
+#include "obs/timer-source.hpp"
 #include "ui/timer-dock.hpp"
 
 OBS_DECLARE_MODULE()
@@ -117,6 +117,8 @@ void on_save_load(obs_data_t *data, bool saving, void *)
 void on_frontend_event(enum obs_frontend_event event, void *)
 {
 	if (event == OBS_FRONTEND_EVENT_EXIT) {
+		if (dock)
+			dock->shutdown();
 		if (saveSoon)
 			saveSoon->stop();
 		obs_frontend_remove_save_callback(on_save_load, nullptr);
@@ -130,7 +132,12 @@ void on_frontend_event(enum obs_frontend_event event, void *)
 bool obs_module_load(void)
 {
 	timemanager::setDefaultTimerName(QString::fromUtf8(obs_module_text("Timer.DefaultName")));
-	timemanager::textsources::registerSources();
+	QHash<QString, QString> styleNames;
+	for (const auto &key : timemanager::presetStyleKeys())
+		styleNames.insert(key, QString::fromUtf8(obs_module_text((QByteArray("Style.Preset.") + key.toLatin1()).constData())));
+	timemanager::setPresetStyleNames(styleNames);
+	timemanager::board::setMessagePlaceholder(QString::fromUtf8(obs_module_text("Editor.Message.Sample")));
+	timemanager::timersource::registerSource();
 	controller = new TimerController;
 	dock = new timemanager::TimerDock(controller);
 	if (!obs_frontend_add_dock_by_id(kDockId, obs_module_text("TimeManager.DockTitle"), dock)) {

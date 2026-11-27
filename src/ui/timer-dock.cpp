@@ -3,6 +3,7 @@
 #include "ui/timer-dock.hpp"
 #include "controller/timer-controller.hpp"
 #include "ui/look.hpp"
+#include "ui/style-editor.hpp"
 #include "ui/timer-dialog.hpp"
 
 #include <obs-module.h>
@@ -142,9 +143,11 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	auto *add = look::iconButton(look::icon::plus, text("Dock.Add.Tip"), QStringLiteral("+"));
 	edit_ = look::iconButton(look::icon::edit, text("Dock.Edit.Tip"), QStringLiteral("E"));
 	remove_ = look::iconButton(look::icon::trash, text("Dock.Remove.Tip"), QStringLiteral("X"));
+	auto *styles = look::iconButton(look::icon::editor, text("Dock.Editor.Tip"), QStringLiteral("S"));
 	header->addWidget(title);
 	header->addStretch(1);
 	header->addWidget(about);
+	header->addWidget(styles);
 	header->addWidget(add);
 	header->addWidget(edit_);
 	header->addWidget(remove_);
@@ -206,6 +209,7 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	shortcut->setContext(Qt::WidgetWithChildrenShortcut);
 
 	connect(add, &QPushButton::clicked, this, &TimerDock::addTimer);
+	connect(styles, &QPushButton::clicked, this, &TimerDock::showEditor);
 	connect(about, &QPushButton::clicked, this, &TimerDock::showAbout);
 	connect(edit_, &QPushButton::clicked, this, [this] {
 		if (controller_)
@@ -366,7 +370,8 @@ void TimerDock::addTimer()
 		return;
 	Timer fresh;
 	fresh.name = text("Timer.NewName").arg(controller_->project().timers.size() + 1);
-	TimerDialog dialog(fresh, text("Timer.New.Title"), this);
+	fresh.styleId = controller_->selected() ? controller_->selected()->styleId : QString();
+	TimerDialog dialog(fresh, controller_->project().styles, text("Timer.New.Title"), this);
 	if (dialog.exec() == QDialog::Accepted && controller_)
 		controller_->addTimer(dialog.timer());
 }
@@ -378,7 +383,7 @@ void TimerDock::editTimer(const QString &id)
 	const Timer *t = controller_->project().find(id);
 	if (!t)
 		return;
-	TimerDialog dialog(*t, text("Timer.Edit.Title"), this);
+	TimerDialog dialog(*t, controller_->project().styles, text("Timer.Edit.Title"), this);
 	if (dialog.exec() == QDialog::Accepted && controller_)
 		controller_->updateTimer(dialog.timer());
 }
@@ -396,6 +401,41 @@ void TimerDock::removeTimer(const QString &id)
 	box.setDefaultButton(QMessageBox::Cancel);
 	if (box.exec() == QMessageBox::Yes && controller_)
 		controller_->removeTimer(id);
+}
+
+void TimerDock::showEditor()
+{
+	if (!controller_)
+		return;
+	const Timer *t = controller_->selected();
+	const QString styleId = t ? controller_->project().styleOf(*t)->id : controller_->project().styles.first().id;
+	if (editor_) {
+		editor_->showStyle(styleId);
+		editor_->show();
+		editor_->raise();
+		editor_->activateWindow();
+		return;
+	}
+	// Not modal and not a child window of the panel: it stays open beside OBS during the show, as
+	// a utility window above OBS's.
+	editor_ = new StyleEditor(controller_, styleId, window());
+	editor_->setWindowFlags(Qt::Tool | Qt::WindowTitleHint | Qt::WindowSystemMenuHint |
+				Qt::WindowMinMaxButtonsHint | Qt::WindowCloseButtonHint);
+	connect(editor_, &QDialog::finished, this, [this] {
+		StyleEditor *closing = editor_;
+		editor_ = nullptr;
+		if (!closing)
+			return;
+		// The preview stops drawing now; the window goes once libobs-opengl has nothing queued for it.
+		closing->retirePreview();
+		QTimer::singleShot(150, closing, &QObject::deleteLater);
+	});
+	editor_->show();
+}
+
+void TimerDock::shutdown()
+{
+	delete editor_.data();
 }
 
 void TimerDock::showAbout()

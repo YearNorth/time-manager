@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 YearNorth
-// A timer's definition: name, kind, duration or time of day, colour thresholds, over time and
-// format. Only the rows of the chosen kind are shown.
+// A timer's definition: name, kind, style, duration or time of day, colour thresholds, over time
+// and format. Only the rows of the chosen kind are shown.
 #pragma once
 
 #include "model/timer.hpp"
@@ -20,7 +20,7 @@ class TimerDialog : public QDialog {
 	Q_OBJECT
 
 public:
-	TimerDialog(const Timer &timer, const QString &title, QWidget *parent = nullptr);
+	TimerDialog(const Timer &timer, const QVector<Style> &styles, const QString &title, QWidget *parent = nullptr);
 	Timer timer() const;
 
 private:
@@ -30,6 +30,7 @@ private:
 	QFormLayout *form_ = nullptr;
 	QLineEdit *name_ = nullptr;
 	QComboBox *kind_ = nullptr;
+	QComboBox *style_ = nullptr;
 	QTimeEdit *duration_ = nullptr;
 	QTimeEdit *target_ = nullptr;
 	QTimeEdit *warning_ = nullptr;

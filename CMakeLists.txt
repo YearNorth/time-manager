@@ -70,8 +70,11 @@ add_library(time-manager MODULE
   src/plugin-main.cpp
   src/controller/timer-controller.cpp src/controller/timer-controller.hpp
   src/obs/board.cpp src/obs/board.hpp
-  src/obs/text-sources.cpp src/obs/text-sources.hpp
+  src/obs/timer-source.cpp src/obs/timer-source.hpp
   src/ui/look.cpp src/ui/look.hpp
+  src/surface/render-surface.cpp src/surface/render-surface.hpp
+  src/ui/style-editor.cpp src/ui/style-editor.hpp
+  src/ui/style-preview.cpp src/ui/style-preview.hpp
   src/ui/timer-dialog.cpp src/ui/timer-dialog.hpp
   src/ui/timer-dock.cpp src/ui/timer-dock.hpp)
 target_include_directories(time-manager PRIVATE src)

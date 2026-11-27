@@ -12,6 +12,7 @@ class QPushButton;
 
 namespace timemanager {
 
+class StyleEditor;
 class TimerController;
 
 // The panel, with EasyMatrix's look: the timers (a green dot when running, orange when paused,
@@ -23,6 +24,8 @@ class TimerDock : public QWidget {
 
 public:
 	explicit TimerDock(TimerController *controller, QWidget *parent = nullptr);
+	// OBS is closing: the editor and its preview go at once, before libobs.
+	void shutdown();
 
 private:
 	void refresh();
@@ -33,8 +36,10 @@ private:
 	void addTimer();
 	void editTimer(const QString &id);
 	void removeTimer(const QString &id);
+	void showEditor();
 
 	QPointer<TimerController> controller_;
+	QPointer<StyleEditor> editor_;
 	QListWidget *list_ = nullptr;
 	QLabel *name_ = nullptr;
 	QLabel *time_ = nullptr;

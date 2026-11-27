@@ -12,6 +12,7 @@ namespace timemanager::board {
 namespace {
 std::mutex mutex;
 Project shown;
+QString placeholder;
 
 // The local offset changes twice a year: read once a minute, not at every frame of every source.
 int utcOffsetS(qint64 wallMs)
@@ -45,32 +46,33 @@ void publish(const Project &project)
 	shown = project;
 }
 
-TimerView timer(const QString &id, const Now &now)
+Frame frame(const Now &now, const QString &styleId, bool placeholders)
 {
 	std::lock_guard<std::mutex> lock(mutex);
-	TimerView view;
-	const Timer *t = shown.find(id.isEmpty() ? shown.selectedId : id);
-	if (!t)
-		return view;
-	view.found = true;
-	view.text = t->display(now);
-	view.phase = t->phase(now);
-	return view;
+	Frame f;
+	const Timer *t = shown.find(shown.selectedId);
+	const Style *style = !styleId.isEmpty() ? shown.findStyle(styleId) : t ? shown.styleOf(*t) : nullptr;
+	if (!style)
+		return f;
+	f.hasStyle = true;
+	f.style = *style;
+	if (t) {
+		f.texts[int(ElementKind::Time)] = t->display(now);
+		f.texts[int(ElementKind::Name)] = t->name;
+		f.phase = t->phase(now);
+	}
+	if (shown.message.visible)
+		f.texts[int(ElementKind::Message)] = shown.message.text;
+	else if (placeholders)
+		f.texts[int(ElementKind::Message)] = placeholder;
+	f.texts[int(ElementKind::Clock)] = clockText(now, style->element(ElementKind::Clock).seconds);
+	return f;
 }
 
-Message message()
+void setMessagePlaceholder(const QString &text)
 {
 	std::lock_guard<std::mutex> lock(mutex);
-	return shown.message;
-}
-
-QVector<QPair<QString, QString>> timers()
-{
-	std::lock_guard<std::mutex> lock(mutex);
-	QVector<QPair<QString, QString>> list;
-	for (const auto &t : shown.timers)
-		list.append({t.id, t.name});
-	return list;
+	placeholder = text;
 }
 
 } // namespace timemanager::board

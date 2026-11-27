@@ -5,6 +5,8 @@
 
 #include <obs-module.h>
 
+#include <algorithm>
+
 namespace timemanager {
 
 TimerController::TimerController(QObject *parent) : QObject(parent), project_(Project::defaults())
@@ -89,6 +91,8 @@ void TimerController::addTimer(Timer timer)
 {
 	timer.id = newId();
 	timer.reset();
+	if (!project_.findStyle(timer.styleId))
+		timer.styleId = selected() ? selected()->styleId : project_.styles.first().id;
 	// After the selected one, which becomes the new one: ready to start.
 	const int at = project_.indexOf(project_.selectedId) + 1;
 	project_.timers.insert(at > 0 ? at : project_.timers.size(), timer);
@@ -144,6 +148,41 @@ void TimerController::moveTimer(int from, int to)
 	if (from == to || from < 0 || to < 0 || from >= project_.timers.size() || to >= project_.timers.size())
 		return;
 	project_.timers.move(from, to);
+	changed();
+}
+
+QString TimerController::duplicateStyle(const QString &id, const QString &name)
+{
+	const Style *source = project_.findStyle(id);
+	if (!source)
+		return {};
+	Style copy = *source;
+	copy.id = newId();
+	copy.name = name;
+	project_.styles.append(copy);
+	changed();
+	return copy.id;
+}
+
+void TimerController::updateStyle(const Style &style)
+{
+	Style *s = project_.findStyle(style.id);
+	if (!s)
+		return;
+	*s = style;
+	changed();
+}
+
+void TimerController::removeStyle(const QString &id)
+{
+	if (project_.styles.size() <= 1 || !project_.findStyle(id))
+		return;
+	project_.styles.erase(std::remove_if(project_.styles.begin(), project_.styles.end(),
+					     [&](const Style &s) { return s.id == id; }),
+			      project_.styles.end());
+	for (auto &t : project_.timers)
+		if (t.styleId == id)
+			t.styleId = project_.styles.first().id;
 	changed();
 }
 

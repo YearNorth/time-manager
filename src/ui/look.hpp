@@ -35,6 +35,7 @@ extern const char *edit;
 extern const char *trash;
 extern const char *reset;
 extern const char *minus;
+extern const char *editor; // EasyMatrix's layers: the styles' editor.
 } // namespace icon
 
 // Text colour, and a faint version for disabled buttons.

@@ -21,8 +21,8 @@ public:
 	Now now() const;
 	void loadProject(const Project &project);
 
-	// The selected timer: the panel's commands and hotkeys act on it, and sources set to
-	// "selected timer" show it.
+	// The selected timer: the panel's commands and hotkeys act on it, and the TimeManager source
+	// shows it, as QuickOverlay's source shows what is on air.
 	const Timer *selected() const { return project_.find(project_.selectedId); }
 	void select(const QString &id);
 	void selectNext();
@@ -43,6 +43,12 @@ public:
 	void duplicateTimer(const QString &id);
 	void removeTimer(const QString &id); // The last timer is kept.
 	void moveTimer(int from, int to);
+
+	// Styles: a copy of an existing one (its new id is returned), changes, removal. A removed
+	// style's timers take the first one left; the last style is kept.
+	QString duplicateStyle(const QString &id, const QString &name);
+	void updateStyle(const Style &style);
+	void removeStyle(const QString &id);
 
 	void setMessageText(const QString &text);
 	void setMessageVisible(bool visible);

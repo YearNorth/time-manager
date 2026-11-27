@@ -75,6 +75,92 @@ TimeFormat formatFrom(const QString &name)
 	return TimeFormat::Auto;
 }
 
+QHash<QString, QString> &styleNames()
+{
+	static QHash<QString, QString> names;
+	return names;
+}
+
+const char *alignName(Align align)
+{
+	return align == Align::Left ? "left" : align == Align::Right ? "right" : "center";
+}
+
+Align alignFrom(const QString &name)
+{
+	return name == QLatin1String("left") ? Align::Left : name == QLatin1String("right") ? Align::Right : Align::Center;
+}
+
+Element element(ElementKind kind, bool visible, QRectF rect, int size, bool bold, Align align, const char *color)
+{
+	Element e;
+	e.kind = kind;
+	e.visible = visible;
+	e.rect = rect;
+	e.size = size;
+	e.bold = bold;
+	e.align = align;
+	e.color = QString::fromLatin1(color);
+	return e;
+}
+
+QJsonObject elementToJson(const Element &e)
+{
+	QJsonObject o;
+	o["visible"] = e.visible;
+	o["x"] = e.rect.x();
+	o["y"] = e.rect.y();
+	o["width"] = e.rect.width();
+	o["height"] = e.rect.height();
+	o["font"] = e.font;
+	o["size"] = e.size;
+	o["bold"] = e.bold;
+	o["align"] = QString::fromLatin1(alignName(e.align));
+	o["color"] = e.color;
+	if (e.kind == ElementKind::Time) {
+		o["warningColor"] = e.warningColor;
+		o["dangerColor"] = e.dangerColor;
+		o["overtimeColor"] = e.overtimeColor;
+	}
+	if (e.kind == ElementKind::Clock)
+		o["seconds"] = e.seconds;
+	return o;
+}
+
+// Missing values keep the preset's: a style saved by an older version stays as it was.
+Element elementFromJson(const QJsonObject &o, Element e)
+{
+	e.visible = o["visible"].toBool(e.visible);
+	e.rect = QRectF(o["x"].toDouble(e.rect.x()), o["y"].toDouble(e.rect.y()),
+			std::max(4.0, o["width"].toDouble(e.rect.width())), std::max(4.0, o["height"].toDouble(e.rect.height())));
+	e.font = o["font"].toString(e.font);
+	e.size = std::max(1, o["size"].toInt(e.size));
+	e.bold = o["bold"].toBool(e.bold);
+	if (o.contains("align"))
+		e.align = alignFrom(o["align"].toString());
+	e.color = o["color"].toString(e.color);
+	e.warningColor = o["warningColor"].toString(e.warningColor);
+	e.dangerColor = o["dangerColor"].toString(e.dangerColor);
+	e.overtimeColor = o["overtimeColor"].toString(e.overtimeColor);
+	e.seconds = o["seconds"].toBool(e.seconds);
+	return e;
+}
+
+const char *elementKey(ElementKind kind)
+{
+	switch (kind) {
+	case ElementKind::Name:
+		return "name";
+	case ElementKind::Message:
+		return "message";
+	case ElementKind::Clock:
+		return "clock";
+	case ElementKind::Time:
+		break;
+	}
+	return "time";
+}
+
 QString two(qint64 value)
 {
 	return QStringLiteral("%1").arg(value, 2, 10, QLatin1Char('0'));
@@ -114,6 +200,13 @@ QString formatDuration(qint64 ms, TimeFormat format, bool roundUp)
 	return negative && seconds > 0 ? QLatin1Char('-') + text : text;
 }
 
+QString clockText(const Now &now, bool seconds)
+{
+	const qint64 s = timeOfDayMs(now) / 1000;
+	const QString text = two(s / 3600) + QLatin1Char(':') + two((s / 60) % 60);
+	return seconds ? text + QLatin1Char(':') + two(s % 60) : text;
+}
+
 qint64 Timer::elapsedMs(const Now &now) const
 {
 	return elapsedBeforeMs + (running ? std::max<qint64>(0, now.steadyMs - runStartSteadyMs) : 0);
@@ -150,11 +243,8 @@ Phase Timer::phase(const Now &now) const
 QString Timer::display(const Now &now) const
 {
 	switch (kind) {
-	case TimerKind::Clock: {
-		const qint64 seconds = timeOfDayMs(now) / 1000;
-		QString text = two(seconds / 3600) + QLatin1Char(':') + two((seconds / 60) % 60);
-		return clockSeconds ? text + QLatin1Char(':') + two(seconds % 60) : text;
-	}
+	case TimerKind::Clock:
+		return clockText(now, clockSeconds);
 	case TimerKind::CountUp:
 		return formatDuration(elapsedMs(now), format, false);
 	case TimerKind::Countdown:
@@ -213,6 +303,64 @@ void Timer::adjust(qint64 deltaMs, const Now &now)
 		elapsedBeforeMs = std::max<qint64>(0, elapsedBeforeMs + deltaMs);
 }
 
+QStringList presetStyleKeys()
+{
+	return {QStringLiteral("speaker"), QStringLiteral("corner")};
+}
+
+void setPresetStyleNames(const QHash<QString, QString> &names)
+{
+	styleNames() = names;
+}
+
+Style presetStyle(const QString &key)
+{
+	Style s;
+	s.id = QStringLiteral("preset-") + key;
+	s.name = styleNames().value(key, key);
+	if (key == QLatin1String("corner")) {
+		// Small, bottom right, for the stream; the message along the bottom on the left.
+		s.elements = {
+			element(ElementKind::Time, true, {1440, 930, 420, 110}, 96, true, Align::Right, "#ffffff"),
+			element(ElementKind::Name, true, {1240, 880, 620, 50}, 34, false, Align::Right, "#e9eaf0"),
+			element(ElementKind::Message, true, {60, 950, 1340, 90}, 52, true, Align::Left, "#ffffff"),
+			element(ElementKind::Clock, false, {1660, 40, 220, 60}, 44, false, Align::Right, "#e9eaf0"),
+		};
+		return s;
+	}
+	// A stage timer for the speaker's monitor: the time large in the middle, the timer's name
+	// above, the message below, the time of day in a corner.
+	s.elements = {
+		element(ElementKind::Time, true, {120, 250, 1680, 440}, 380, true, Align::Center, "#ffffff"),
+		element(ElementKind::Name, true, {120, 110, 1680, 120}, 72, false, Align::Center, "#a0a3b4"),
+		element(ElementKind::Message, true, {120, 760, 1680, 220}, 96, true, Align::Center, "#ffb020"),
+		element(ElementKind::Clock, true, {1500, 30, 380, 80}, 52, false, Align::Right, "#a0a3b4"),
+	};
+	return s;
+}
+
+Style *Project::findStyle(const QString &id)
+{
+	for (auto &s : styles)
+		if (s.id == id)
+			return &s;
+	return nullptr;
+}
+
+const Style *Project::findStyle(const QString &id) const
+{
+	for (const auto &s : styles)
+		if (s.id == id)
+			return &s;
+	return nullptr;
+}
+
+const Style *Project::styleOf(const Timer &timer) const
+{
+	const Style *s = findStyle(timer.styleId);
+	return s ? s : styles.isEmpty() ? nullptr : &styles.first();
+}
+
 Timer *Project::find(const QString &id)
 {
 	const int i = indexOf(id);
@@ -248,6 +396,7 @@ QByteArray Project::toJson(const Now &now) const
 		o["overtime"] = t.overtime;
 		o["format"] = QString::fromLatin1(formatName(t.format));
 		o["clockSeconds"] = t.clockSeconds;
+		o["style"] = t.styleId;
 		if (t.running) {
 			// The wall time it would have started at to show what it shows now.
 			o["state"] = QStringLiteral("running");
@@ -260,11 +409,25 @@ QByteArray Project::toJson(const Now &now) const
 		}
 		list.append(o);
 	}
+	QJsonArray styleList;
+	for (const auto &st : styles) {
+		QJsonObject o;
+		o["id"] = st.id;
+		o["name"] = st.name;
+		o["width"] = st.width;
+		o["height"] = st.height;
+		QJsonObject elements;
+		for (const auto &e : st.elements)
+			elements[QString::fromLatin1(elementKey(e.kind))] = elementToJson(e);
+		o["elements"] = elements;
+		styleList.append(o);
+	}
 	QJsonObject message;
 	message["text"] = this->message.text;
 	message["visible"] = this->message.visible;
 	QJsonObject root;
 	root["version"] = formatVersion;
+	root["styles"] = styleList;
 	root["timers"] = list;
 	root["message"] = message;
 	root["selected"] = selectedId;
@@ -278,6 +441,25 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 		return defaults();
 	const QJsonObject root = doc.object();
 	Project project;
+	for (const auto &value : root["styles"].toArray()) {
+		const QJsonObject o = value.toObject();
+		// Every element starts from the speaker preset, so a style always has all four.
+		Style st = presetStyle(QStringLiteral("speaker"));
+		st.id = o["id"].toString();
+		if (st.id.isEmpty() || project.findStyle(st.id))
+			st.id = newId();
+		st.name = o["name"].toString(st.name);
+		st.width = std::max(16, o["width"].toInt(st.width));
+		st.height = std::max(16, o["height"].toInt(st.height));
+		const QJsonObject elements = o["elements"].toObject();
+		for (auto &e : st.elements)
+			e = elementFromJson(elements[QString::fromLatin1(elementKey(e.kind))].toObject(), e);
+		project.styles.append(st);
+	}
+	// A project without styles (version 1) gets the presets.
+	if (project.styles.isEmpty())
+		for (const auto &key : presetStyleKeys())
+			project.styles.append(presetStyle(key));
 	for (const auto &value : root["timers"].toArray()) {
 		const QJsonObject o = value.toObject();
 		Timer t;
@@ -295,6 +477,9 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 		t.overtime = o["overtime"].toBool(true);
 		t.format = formatFrom(o["format"].toString());
 		t.clockSeconds = o["clockSeconds"].toBool(true);
+		t.styleId = o["style"].toString();
+		if (!project.findStyle(t.styleId))
+			t.styleId = project.styles.first().id;
 		const QString state = o["state"].toString();
 		if (t.controllable() && state == QLatin1String("running")) {
 			// Picked up where it is now: the time since it started, read on the wall clock.
@@ -310,8 +495,11 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 	project.message.text = message["text"].toString();
 	project.message.visible = message["visible"].toBool();
 	project.selectedId = root["selected"].toString();
-	if (project.timers.isEmpty())
-		project.timers = defaults().timers;
+	if (project.timers.isEmpty()) {
+		Timer t = defaults().timers.first();
+		t.styleId = project.styles.first().id;
+		project.timers.append(t);
+	}
 	if (!project.find(project.selectedId))
 		project.selectedId = project.timers.first().id;
 	return project;
@@ -320,9 +508,12 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 Project Project::defaults()
 {
 	Project project;
+	for (const auto &key : presetStyleKeys())
+		project.styles.append(presetStyle(key));
 	Timer t;
 	t.id = newId();
 	t.name = defaultTimerName();
+	t.styleId = project.styles.first().id;
 	project.timers.append(t);
 	project.selectedId = t.id;
 	return project;

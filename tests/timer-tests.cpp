@@ -142,6 +142,45 @@ int main()
 		check(q.timers.size() == 2 && q.timers[0].id != q.timers[1].id, "json: duplicate ids are replaced");
 	}
 
+	{
+		const Project p = Project::defaults();
+		check(p.styles.size() == 2 && p.timers[0].styleId == p.styles[0].id, "styles: presets, the first for the default timer");
+		bool complete = true;
+		for (const auto &st : p.styles)
+			for (int k = 0; k < elementKinds; ++k)
+				complete = complete && st.elements.size() == elementKinds && int(st.elements[k].kind) == k;
+		check(complete, "styles: every preset has the four elements in order");
+	}
+	{
+		// A style edited, saved and read back; a timer pointing to a missing style gets the first.
+		Project p = Project::defaults();
+		Style &st = p.styles[1];
+		st.name = QStringLiteral("Mine");
+		st.element(ElementKind::Message).rect = QRectF(10, 20, 300, 40);
+		st.element(ElementKind::Message).align = Align::Left;
+		st.element(ElementKind::Clock).visible = true;
+		st.element(ElementKind::Clock).seconds = false;
+		st.element(ElementKind::Time).warningColor = QStringLiteral("#123456");
+		p.timers[0].styleId = st.id;
+		const Project q = Project::fromJson(p.toJson(at(0)), at(0));
+		const Style *r = q.findStyle(st.id);
+		check(r && r->name == QStringLiteral("Mine") && q.timers[0].styleId == st.id, "styles json: name and timer's style");
+		check(r && r->element(ElementKind::Message).rect == QRectF(10, 20, 300, 40) &&
+			      r->element(ElementKind::Message).align == Align::Left,
+		      "styles json: position and alignment");
+		check(r && r->element(ElementKind::Clock).visible && !r->element(ElementKind::Clock).seconds &&
+			      r->element(ElementKind::Time).warningColor == QStringLiteral("#123456"),
+		      "styles json: visibility, seconds and colours");
+		const Project v1 = Project::fromJson(R"({"version":1,"timers":[{"id":"a","style":"gone"}]})", at(0));
+		check(v1.styles.size() == 2 && v1.timers[0].styleId == v1.styles[0].id,
+		      "styles json: a version 1 project gets the presets");
+		Timer t;
+		t.styleId = QStringLiteral("gone");
+		check(p.styleOf(t) == &p.styles[0], "styles: a missing style is the first");
+	}
+	check(clockText(at(0, 5000), false) == QStringLiteral("14:00") && clockText(at(0, 5000), true) == QStringLiteral("14:00:05"),
+	      "clock text");
+
 	std::printf("%s: %d failure(s)\n", failures ? "FAILED" : "OK", failures);
 	return failures ? 1 : 0;
 }

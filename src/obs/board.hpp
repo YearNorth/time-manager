@@ -7,9 +7,7 @@
 
 #include "model/timer.hpp"
 
-#include <QPair>
 #include <QString>
-#include <QVector>
 
 namespace timemanager::board {
 
@@ -18,15 +16,17 @@ Now now();
 
 void publish(const Project &project);
 
-struct TimerView {
-	bool found = false;
-	QString text;
-	Phase phase = Phase::Normal;
+// What the source draws now: the style and the text of each element.
+struct Frame {
+	bool hasStyle = false;
+	Style style;
+	QString texts[elementKinds]; // Empty: nothing drawn for that element.
+	Phase phase = Phase::Normal; // The time's colour.
 };
-// An empty id is the timer selected in the panel.
-TimerView timer(const QString &id, const Now &now);
-Message message();
-// Id and name of every timer, in the panel's order: the sources' lists.
-QVector<QPair<QString, QString>> timers();
+// The timer selected in the panel, in its style. With styleId, that style instead (the editor's
+// preview); with placeholders, the name and the message show sample texts when they have none.
+Frame frame(const Now &now, const QString &styleId = QString(), bool placeholders = false);
+// The sample message of the editor's preview, in OBS's language.
+void setMessagePlaceholder(const QString &text);
 
 } // namespace timemanager::board
