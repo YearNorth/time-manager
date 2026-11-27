@@ -178,6 +178,35 @@ int main()
 		t.styleId = QStringLiteral("gone");
 		check(p.styleOf(t) == &p.styles[0], "styles: a missing style is the first");
 	}
+	{
+		Project p = Project::defaults();
+		Timer second = p.timers[0];
+		second.id = QStringLiteral("second");
+		second.startOnTake = false;
+		p.timers.append(second);
+		check(p.onAirId.isEmpty() && p.canTake(), "take: nothing on air, the selected timer is ready");
+		check(p.take(at(1000)) && p.onAirId == p.timers[0].id && p.timers[0].running,
+		      "take: on air, and started");
+		check(!p.canTake() && !p.take(at(2000)), "take: the timer on air again does nothing");
+		p.timers[0].styleId = p.styles[1].id;
+		check(p.canTake(), "take: its style changed, TAKE puts it on air again");
+		p.take(at(3000));
+		check(p.onAirStyleId == p.styles[1].id && p.timers[0].running && p.timers[0].elapsedMs(at(3000)) == 2000,
+		      "take: a running timer is not restarted");
+		p.selectedId = QStringLiteral("second");
+		check(p.take(at(4000)) && p.onAirId == QStringLiteral("second") && !p.find(QStringLiteral("second"))->running,
+		      "take: without start on TAKE, the timer waits");
+		const Project q = Project::fromJson(p.toJson(at(5000)), at(5000));
+		check(q.onAirId == QStringLiteral("second") && q.onAirStyleId == p.onAirStyleId && !q.timers[1].startOnTake,
+		      "take json: what is on air, start on TAKE");
+		check(p.clear() && p.onAirId.isEmpty() && !p.clear(), "clear: nothing on air");
+		p.timers.removeLast();
+		p.selectedId = p.timers[0].id;
+		p.take(at(6000));
+		p.onAirId = QStringLiteral("gone");
+		const Project r = Project::fromJson(p.toJson(at(7000)), at(7000));
+		check(r.onAirId.isEmpty(), "take json: a timer on air that is gone is not on air");
+	}
 	check(clockText(at(0, 5000), false) == QStringLiteral("14:00") && clockText(at(0, 5000), true) == QStringLiteral("14:00:05"),
 	      "clock text");
 

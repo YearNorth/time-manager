@@ -16,16 +16,18 @@ Now now();
 
 void publish(const Project &project);
 
-// What the source draws now: the style and the text of each element.
-struct Frame {
-	bool hasStyle = false;
-	Style style;
-	QString texts[elementKinds]; // Empty: nothing drawn for that element.
+// One element of a style, as an element source draws it now: its definition, the style's size,
+// and its text. Time and name are a timer's; message and clock are the same for every timer.
+struct ElementView {
+	bool found = false;
+	Element element;
+	int styleWidth = 1920;
+	int styleHeight = 1080;
+	QString text;
 	Phase phase = Phase::Normal; // The time's colour.
 };
-// The timer selected in the panel, in its style. With styleId, that style instead (the editor's
-// preview); with placeholders, the name and the message show sample texts when they have none.
-Frame frame(const Now &now, const QString &styleId = QString(), bool placeholders = false);
+// With preview, the name and the message show sample texts when they have none (the editor).
+ElementView element(const QString &styleId, ElementKind kind, const QString &timerId, bool preview, const Now &now);
 // The sample message of the editor's preview, in OBS's language.
 void setMessagePlaceholder(const QString &text);
 

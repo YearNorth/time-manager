@@ -46,27 +46,39 @@ void publish(const Project &project)
 	shown = project;
 }
 
-Frame frame(const Now &now, const QString &styleId, bool placeholders)
+ElementView element(const QString &styleId, ElementKind kind, const QString &timerId, bool preview, const Now &now)
 {
 	std::lock_guard<std::mutex> lock(mutex);
-	Frame f;
-	const Timer *t = shown.find(shown.selectedId);
-	const Style *style = !styleId.isEmpty() ? shown.findStyle(styleId) : t ? shown.styleOf(*t) : nullptr;
-	if (!style)
-		return f;
-	f.hasStyle = true;
-	f.style = *style;
-	if (t) {
-		f.texts[int(ElementKind::Time)] = t->display(now);
-		f.texts[int(ElementKind::Name)] = t->name;
-		f.phase = t->phase(now);
+	ElementView v;
+	const Style *style = shown.findStyle(styleId);
+	if (!style || int(kind) >= style->elements.size())
+		return v;
+	v.found = true;
+	v.element = style->element(kind);
+	v.styleWidth = style->width;
+	v.styleHeight = style->height;
+	const Timer *t = shown.find(timerId);
+	switch (kind) {
+	case ElementKind::Time:
+		if (t) {
+			v.text = t->display(now);
+			v.phase = t->phase(now);
+		}
+		break;
+	case ElementKind::Name:
+		v.text = t ? t->name : QString();
+		break;
+	case ElementKind::Message:
+		// Its scene item shows and hides it: the text stays while it fades out.
+		v.text = shown.message.text;
+		if (v.text.isEmpty() && preview)
+			v.text = placeholder;
+		break;
+	case ElementKind::Clock:
+		v.text = clockText(now, v.element.seconds);
+		break;
 	}
-	if (shown.message.visible)
-		f.texts[int(ElementKind::Message)] = shown.message.text;
-	else if (placeholders)
-		f.texts[int(ElementKind::Message)] = placeholder;
-	f.texts[int(ElementKind::Clock)] = clockText(now, style->element(ElementKind::Clock).seconds);
-	return f;
+	return v;
 }
 
 void setMessagePlaceholder(const QString &text)

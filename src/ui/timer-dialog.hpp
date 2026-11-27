@@ -36,6 +36,7 @@ private:
 	QTimeEdit *warning_ = nullptr;
 	QTimeEdit *danger_ = nullptr;
 	QCheckBox *overtime_ = nullptr;
+	QCheckBox *startOnTake_ = nullptr;
 	QComboBox *format_ = nullptr;
 	QCheckBox *seconds_ = nullptr;
 };

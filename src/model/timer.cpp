@@ -361,6 +361,36 @@ const Style *Project::styleOf(const Timer &timer) const
 	return s ? s : styles.isEmpty() ? nullptr : &styles.first();
 }
 
+bool Project::canTake() const
+{
+	const Timer *t = find(selectedId);
+	if (!t)
+		return false;
+	const Style *style = styleOf(*t);
+	return t->id != onAirId || (style ? style->id : QString()) != onAirStyleId;
+}
+
+bool Project::take(const Now &now)
+{
+	if (!canTake())
+		return false;
+	Timer *t = find(selectedId);
+	onAirId = t->id;
+	onAirStyleId = styleOf(*t) ? styleOf(*t)->id : QString();
+	if (t->startOnTake && t->controllable() && !t->running)
+		t->start(now);
+	return true;
+}
+
+bool Project::clear()
+{
+	if (onAirId.isEmpty())
+		return false;
+	onAirId.clear();
+	onAirStyleId.clear();
+	return true;
+}
+
 Timer *Project::find(const QString &id)
 {
 	const int i = indexOf(id);
@@ -397,6 +427,7 @@ QByteArray Project::toJson(const Now &now) const
 		o["format"] = QString::fromLatin1(formatName(t.format));
 		o["clockSeconds"] = t.clockSeconds;
 		o["style"] = t.styleId;
+		o["startOnTake"] = t.startOnTake;
 		if (t.running) {
 			// The wall time it would have started at to show what it shows now.
 			o["state"] = QStringLiteral("running");
@@ -431,6 +462,8 @@ QByteArray Project::toJson(const Now &now) const
 	root["timers"] = list;
 	root["message"] = message;
 	root["selected"] = selectedId;
+	root["onAir"] = onAirId;
+	root["onAirStyle"] = onAirStyleId;
 	return QJsonDocument(root).toJson(QJsonDocument::Compact);
 }
 
@@ -478,6 +511,7 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 		t.format = formatFrom(o["format"].toString());
 		t.clockSeconds = o["clockSeconds"].toBool(true);
 		t.styleId = o["style"].toString();
+		t.startOnTake = o["startOnTake"].toBool(true);
 		if (!project.findStyle(t.styleId))
 			t.styleId = project.styles.first().id;
 		const QString state = o["state"].toString();
@@ -495,6 +529,8 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 	project.message.text = message["text"].toString();
 	project.message.visible = message["visible"].toBool();
 	project.selectedId = root["selected"].toString();
+	project.onAirId = root["onAir"].toString();
+	project.onAirStyleId = root["onAirStyle"].toString();
 	if (project.timers.isEmpty()) {
 		Timer t = defaults().timers.first();
 		t.styleId = project.styles.first().id;
@@ -502,6 +538,9 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 	}
 	if (!project.find(project.selectedId))
 		project.selectedId = project.timers.first().id;
+	// What was on air stays on air, unless its timer or its style is gone.
+	if (!project.find(project.onAirId) || !project.findStyle(project.onAirStyleId))
+		project.clear();
 	return project;
 }
 

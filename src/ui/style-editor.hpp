@@ -7,6 +7,7 @@
 #pragma once
 
 #include "model/timer.hpp"
+#include "obs/element-scene.hpp"
 
 #include <obs.h>
 
@@ -53,7 +54,11 @@ private:
 	QString styleId_;
 	int element_ = int(ElementKind::Time);
 	bool loading_ = false;
-	obs_source_t *previewSource_ = nullptr;
+	// The preview: the selected timer in the style being edited, built as TAKE builds it.
+	obs_scene_t *previewScene_ = nullptr;
+	scenes::SourceCache previewCache_;
+	scenes::Built previewBuilt_;
+	void rebuildPreview();
 
 	QComboBox *styles_ = nullptr;
 	QPushButton *remove_ = nullptr;

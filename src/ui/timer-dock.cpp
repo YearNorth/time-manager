@@ -60,14 +60,15 @@ const char *phaseName(Phase phase)
 	return "normal";
 }
 
-// Start and pause from the keyboard, as TAKE in EasyMatrix: Ctrl+Return (⌘ on the Mac).
-QKeySequence startKeys()
+// TAKE from the keyboard, as in EasyMatrix and QuickOverlay: Ctrl+Return (⌘ on the Mac).
+QKeySequence takeKeys()
 {
 	return QKeySequence(Qt::CTRL | Qt::Key_Return);
 }
 
-// One row per timer: a dot (green running, orange paused), the name, and on the right the time in
-// its colour. Painted from the controller at every refresh, so the list never holds old times.
+// One row per timer: a dot (red on air, orange ready), the name, a play or pause mark once it has
+// run, and on the right the time in its colour. Painted from the controller at every refresh, so
+// the list never holds old times.
 class TimerRowDelegate : public QStyledItemDelegate {
 public:
 	explicit TimerRowDelegate(TimerController *controller, QObject *parent)
@@ -91,9 +92,12 @@ public:
 		const QRect area = option.rect.adjusted(8, 0, -8, 0);
 		p->save();
 		p->setRenderHint(QPainter::Antialiasing);
-		if (t->controllable() && t->started()) {
+		const auto &project = controller_->project();
+		const bool onAir = t->id == project.onAirId;
+		const bool ready = !onAir && t->id == project.selectedId;
+		if (onAir || ready) {
 			p->setPen(Qt::NoPen);
-			p->setBrush(t->running ? look::live : look::pending);
+			p->setBrush(onAir ? look::onAir : look::pending);
 			p->drawEllipse(QRectF(area.left(), area.center().y() - 3, 6, 6));
 		}
 		QFont timeFont = option.font;
@@ -101,9 +105,24 @@ public:
 		timeFont.setPointSizeF(option.font.pointSizeF() * 1.25);
 		const QString time = t->display(now);
 		const int timeWidth = QFontMetrics(timeFont).horizontalAdvance(time);
+		// Running: a green play mark; paused: two orange bars.
+		const int markWidth = t->controllable() && t->started() ? 14 : 0;
+		if (markWidth) {
+			const double cy = area.center().y(), x = area.right() - timeWidth - 12;
+			p->setPen(Qt::NoPen);
+			if (t->running) {
+				p->setBrush(look::live);
+				const QPointF tri[3] = {{x, cy - 4}, {x, cy + 4}, {x + 7, cy}};
+				p->drawPolygon(tri, 3);
+			} else {
+				p->setBrush(look::pending);
+				p->drawRect(QRectF(x, cy - 4, 2.5, 8));
+				p->drawRect(QRectF(x + 4.5, cy - 4, 2.5, 8));
+			}
+		}
 		p->setPen(look::text);
 		p->setFont(option.font);
-		const QRect nameRect = area.adjusted(14, 0, -timeWidth - 12, 0);
+		const QRect nameRect = area.adjusted(14, 0, -timeWidth - 12 - markWidth, 0);
 		p->drawText(nameRect, Qt::AlignVCenter | Qt::AlignLeft,
 			    QFontMetrics(option.font).elidedText(t->name, Qt::ElideRight, nameRect.width()));
 		p->setFont(timeFont);
@@ -179,13 +198,23 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	plus_ = look::iconButton(look::icon::plus, text("Dock.Plus.Tip"), QStringLiteral("+"));
 	start_ = new QPushButton(text("Dock.Start"), this);
 	start_->setObjectName("start");
-	start_->setToolTip(text("Dock.Start.Tip").arg(startKeys().toString(QKeySequence::NativeText)));
+	start_->setToolTip(text("Dock.Start.Tip"));
 	commands->addWidget(reset_);
-	commands->addStretch(1);
 	commands->addWidget(minus_);
 	commands->addWidget(plus_);
-	commands->addWidget(start_);
+	commands->addWidget(start_, 1);
 	column->addLayout(commands);
+
+	// On air: TAKE, and Clear at the edge, away from it, as in QuickOverlay.
+	auto *air = new QHBoxLayout;
+	air->setSpacing(6);
+	take_ = new QPushButton(text("Dock.Take"), this);
+	take_->setObjectName("take");
+	take_->setToolTip(text("Dock.Take.Tip").arg(takeKeys().toString(QKeySequence::NativeText)));
+	clear_ = look::iconButton(look::icon::clear, text("Dock.Clear.Tip"), QStringLiteral("X"));
+	air->addWidget(take_, 1);
+	air->addWidget(clear_);
+	column->addLayout(air);
 
 	// The message to the speaker: written here, on screen only after Show (or Return).
 	auto *messageTitle = new QLabel(text("Dock.Message"), this);
@@ -205,7 +234,7 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	messageRow->addWidget(showMessage_);
 	column->addLayout(messageRow);
 
-	auto *shortcut = new QShortcut(startKeys(), this);
+	auto *shortcut = new QShortcut(takeKeys(), this);
 	shortcut->setContext(Qt::WidgetWithChildrenShortcut);
 
 	connect(add, &QPushButton::clicked, this, &TimerDock::addTimer);
@@ -223,7 +252,9 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	connect(minus_, &QPushButton::clicked, controller, &TimerController::removeMinuteSelected);
 	connect(plus_, &QPushButton::clicked, controller, &TimerController::addMinuteSelected);
 	connect(start_, &QPushButton::clicked, controller, &TimerController::toggleSelected);
-	connect(shortcut, &QShortcut::activated, controller, &TimerController::toggleSelected);
+	connect(take_, &QPushButton::clicked, controller, &TimerController::take);
+	connect(clear_, &QPushButton::clicked, controller, &TimerController::clear);
+	connect(shortcut, &QShortcut::activated, controller, &TimerController::take);
 	connect(list_, &QListWidget::currentRowChanged, this, [this](int row) {
 		if (controller_ && row >= 0 && row < controller_->project().timers.size())
 			controller_->select(controller_->project().timers[row].id);
@@ -305,6 +336,8 @@ void TimerDock::refresh()
 	start_->setEnabled(controllable);
 	start_->setText(text(controllable && t->running ? "Dock.Pause" : "Dock.Start"));
 	look::setStyleProperty(start_, "running", controllable && t->running ? "true" : "false");
+	take_->setEnabled(controller_->canTake());
+	clear_->setEnabled(!project.onAirId.isEmpty());
 
 	const auto &message = project.message;
 	showMessage_->setChecked(message.visible);

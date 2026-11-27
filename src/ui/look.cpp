@@ -57,10 +57,12 @@ QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 QPushButton[iconOnly="true"] { padding: 0; min-width: 24px; max-width: 24px; min-height: 24px; max-height: 24px; }
 #start { font-weight: 700; min-width: 72px; }
-#start:enabled { background: #2fae3c; border-color: #2fae3c; color: white; }
-#start:enabled:hover { background: #3cbf49; }
-#start[running="true"] { background: #e8930f; border-color: #e8930f; }
-#start[running="true"]:hover { background: #f29f1e; }
+#start:enabled { background: #2d2f37; border-color: #2fae3c; color: #e9eaf0; }
+#start:enabled:hover { background: #383b45; }
+#start[running="true"] { border-color: #e8930f; }
+#take { font-weight: 700; }
+#take:enabled { background: #e0393a; border-color: #e0393a; color: white; }
+#take:enabled:hover { background: #ef4a4b; }
 #showMessage:checked { background: #e0393a; border-color: #e0393a; color: white; font-weight: 700; }
 #bigTime { font-size: 30px; font-weight: 700; }
 #bigTime[phase="warning"] { color: #ffb020; }
@@ -87,6 +89,7 @@ namespace icon {
 const char *info = LINE(R"(<circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4.2"/><circle cx="8" cy="4.9" r=".45"/>)");
 const char *plus = LINE(R"(<path d="M8 3v10M3 8h10"/>)");
 const char *minus = LINE(R"(<path d="M3 8h10"/>)");
+const char *clear = LINE(R"(<path d="M4 4l8 8M12 4l-8 8"/>)");
 const char *editor = LINE(R"(<path d="M8 2.2l6 3.1-6 3.1-6-3.1z"/><path d="M2 8.2l6 3.1 6-3.1M2 11l6 3.1 6-3.1"/>)");
 // A pencil: edit the timer.
 const char *edit = LINE(R"(<path d="M10.6 2.6l2.8 2.8-7.9 7.9H2.7v-2.8z"/><path d="M9.2 4l2.8 2.8"/>)");

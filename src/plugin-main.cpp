@@ -25,6 +25,8 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include "controller/timer-controller.hpp"
 #include "obs/board.hpp"
+#include "obs/channel-renderer.hpp"
+#include "obs/element-source.hpp"
 #include "obs/timer-source.hpp"
 #include "ui/timer-dock.hpp"
 
@@ -47,6 +49,7 @@ using timemanager::TimerController;
 
 constexpr const char *kDockId = "yearnorth-timemanager-dock";
 QPointer<TimerController> controller;
+QPointer<timemanager::ChannelRenderer> renderer;
 QPointer<timemanager::TimerDock> dock;
 QPointer<QTimer> saveSoon;
 bool registered = false;
@@ -55,7 +58,8 @@ constexpr const char *kConfigKey = "time-manager";
 // Key of the hotkey bindings, saved with the collection like OBS's own frontend hotkeys.
 constexpr const char *kHotkeysKey = "time-manager-hotkeys";
 
-// The commands as OBS hotkeys, on the selected timer: Settings → Hotkeys, and Stream Deck through OBS.
+// The commands as OBS hotkeys: TAKE and Clear, and the others on the selected timer. Settings →
+// Hotkeys, and Stream Deck through OBS.
 struct Command {
 	const char *name; // Stable: the saved bindings refer to it.
 	const char *textKey;
@@ -63,6 +67,8 @@ struct Command {
 	obs_hotkey_id id = OBS_INVALID_HOTKEY_ID;
 };
 Command commands[] = {
+	{"time_manager.take", "Hotkey.Take", &TimerController::take},
+	{"time_manager.clear", "Hotkey.Clear", &TimerController::clear},
 	{"time_manager.toggle", "Hotkey.Toggle", &TimerController::toggleSelected},
 	{"time_manager.reset", "Hotkey.Reset", &TimerController::resetSelected},
 	{"time_manager.plus_minute", "Hotkey.PlusMinute", &TimerController::addMinuteSelected},
@@ -116,9 +122,21 @@ void on_save_load(obs_data_t *data, bool saving, void *)
 
 void on_frontend_event(enum obs_frontend_event event, void *)
 {
+	// Scenes and sources of the outgoing collection are let go at CLEANUP, as QuickOverlay does; at
+	// EXIT everything of ours is released before libobs checks that nothing is held.
+	if (renderer && event == OBS_FRONTEND_EVENT_SCENE_COLLECTION_CLEANUP)
+		renderer->reset();
+	// As EasyMatrix's TAKE: the transition chosen in OBS.
+	if (renderer && (event == OBS_FRONTEND_EVENT_TRANSITION_CHANGED ||
+			 event == OBS_FRONTEND_EVENT_TRANSITION_LIST_CHANGED ||
+			 event == OBS_FRONTEND_EVENT_SCENE_COLLECTION_CHANGED ||
+			 event == OBS_FRONTEND_EVENT_FINISHED_LOADING))
+		renderer->followTransition();
 	if (event == OBS_FRONTEND_EVENT_EXIT) {
 		if (dock)
 			dock->shutdown();
+		if (renderer)
+			renderer->shutdown();
 		if (saveSoon)
 			saveSoon->stop();
 		obs_frontend_remove_save_callback(on_save_load, nullptr);
@@ -137,8 +155,12 @@ bool obs_module_load(void)
 		styleNames.insert(key, QString::fromUtf8(obs_module_text((QByteArray("Style.Preset.") + key.toLatin1()).constData())));
 	timemanager::setPresetStyleNames(styleNames);
 	timemanager::board::setMessagePlaceholder(QString::fromUtf8(obs_module_text("Editor.Message.Sample")));
+	timemanager::elementsource::registerSource();
 	timemanager::timersource::registerSource();
 	controller = new TimerController;
+	renderer = new timemanager::ChannelRenderer(controller, controller);
+	QObject::connect(controller, &TimerController::onAirChanged, renderer, &timemanager::ChannelRenderer::showOnAir);
+	QObject::connect(controller, &TimerController::stateChanged, renderer, &timemanager::ChannelRenderer::refresh);
 	dock = new timemanager::TimerDock(controller);
 	if (!obs_frontend_add_dock_by_id(kDockId, obs_module_text("TimeManager.DockTitle"), dock)) {
 		blog(LOG_ERROR, "[time-manager] failed to register dock '%s'", kDockId);
@@ -178,6 +200,8 @@ void obs_module_unload(void)
 			obs_hotkey_unregister(c.id);
 			c.id = OBS_INVALID_HOTKEY_ID;
 		}
+	if (renderer)
+		renderer->shutdown();
 	delete dock;
 	delete controller;
 }

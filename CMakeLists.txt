@@ -71,6 +71,9 @@ add_library(time-manager MODULE
   src/controller/timer-controller.cpp src/controller/timer-controller.hpp
   src/obs/board.cpp src/obs/board.hpp
   src/obs/timer-source.cpp src/obs/timer-source.hpp
+  src/obs/element-source.cpp src/obs/element-source.hpp
+  src/obs/element-scene.cpp src/obs/element-scene.hpp
+  src/obs/channel-renderer.cpp src/obs/channel-renderer.hpp
   src/ui/look.cpp src/ui/look.hpp
   src/surface/render-surface.cpp src/surface/render-surface.hpp
   src/ui/style-editor.cpp src/ui/style-editor.hpp

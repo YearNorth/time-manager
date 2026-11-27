@@ -15,9 +15,10 @@ namespace timemanager {
 class StyleEditor;
 class TimerController;
 
-// The panel, with EasyMatrix's look: the timers (a green dot when running, orange when paused,
-// the time in its colour; dragged to reorder, double click to edit), the selected timer in large,
-// its commands (reset, -1 min, +1 min, start/pause), and the message to the speaker with its
+// The panel, with EasyMatrix's look and QuickOverlay's TAKE: the timers (a red dot on the one on
+// air, an orange one on the one ready; a play or pause mark when it has run; the time in its
+// colour; dragged to reorder, double click to edit), the selected timer in large, its commands
+// (reset, -1 min, +1 min, start/pause), TAKE and Clear, and the message to the speaker with its
 // Show button, red while the message is on screen.
 class TimerDock : public QWidget {
 	Q_OBJECT
@@ -49,6 +50,8 @@ private:
 	QPushButton *minus_ = nullptr;
 	QPushButton *plus_ = nullptr;
 	QPushButton *start_ = nullptr;
+	QPushButton *take_ = nullptr;
+	QPushButton *clear_ = nullptr;
 	QLineEdit *message_ = nullptr;
 	QPushButton *showMessage_ = nullptr;
 	QByteArray shownList_; // Ids and names the list shows, to rebuild it only when they change.

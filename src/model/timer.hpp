@@ -53,6 +53,7 @@ struct Timer {
 	TimeFormat format = TimeFormat::Auto;
 	bool clockSeconds = true; // The clock with seconds (14:30:05) or without (14:30).
 	QString styleId;          // How the TimeManager source shows it.
+	bool startOnTake = true;  // TAKE starts it (countdown and stopwatch).
 
 	// Run state: elapsed time before the current run, and the steady time the run started at.
 	bool running = false;
@@ -138,7 +139,11 @@ struct Project {
 	QVector<Style> styles;
 	QVector<Timer> timers;
 	Message message;
-	QString selectedId;
+	QString selectedId; // Ready: the next TAKE puts it on air.
+	// On air: the timer the TimeManager source shows, and the style it was put on air with. Empty:
+	// nothing on air.
+	QString onAirId;
+	QString onAirStyleId;
 
 	Timer *find(const QString &id);
 	const Timer *find(const QString &id) const;
@@ -147,6 +152,13 @@ struct Project {
 	const Style *findStyle(const QString &id) const;
 	// The style a timer uses: its own, or the first one if it is gone.
 	const Style *styleOf(const Timer &timer) const;
+
+	// TAKE puts the selected timer on air, or the timer on air again in a style changed since; it
+	// starts the timer when it should (startOnTake, not running). False: nothing to do.
+	bool canTake() const;
+	bool take(const Now &now);
+	// Nothing on air any more. False: nothing was.
+	bool clear();
 
 	// Saved with the scene collection. A running timer is saved as the wall time it started at.
 	QByteArray toJson(const Now &now) const;

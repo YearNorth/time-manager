@@ -67,6 +67,8 @@ TimerDialog::TimerDialog(const Timer &timer, const QVector<Style> &styles, const
 	danger_->setToolTip(text("Timer.Danger.Tip"));
 	overtime_ = new QCheckBox(text("Timer.Overtime.Check"));
 	overtime_->setChecked(timer.overtime);
+	startOnTake_ = new QCheckBox(text("Timer.StartOnTake.Check"));
+	startOnTake_->setChecked(timer.startOnTake);
 	format_ = new QComboBox;
 	format_->addItem(text("Timer.Format.Auto"), int(TimeFormat::Auto));
 	format_->addItem(text("Timer.Format.MinutesSeconds"), int(TimeFormat::MinutesSeconds));
@@ -83,6 +85,7 @@ TimerDialog::TimerDialog(const Timer &timer, const QVector<Style> &styles, const
 	form_->addRow(text("Timer.Warning"), warning_);
 	form_->addRow(text("Timer.Danger"), danger_);
 	form_->addRow(text("Timer.Overtime"), overtime_);
+	form_->addRow(text("Timer.StartOnTake"), startOnTake_);
 	form_->addRow(text("Timer.Format"), format_);
 	form_->addRow(text("Timer.Seconds"), seconds_);
 	column->addLayout(form_);
@@ -106,6 +109,7 @@ void TimerDialog::showKindRows()
 	form_->setRowVisible(warning_, limit);
 	form_->setRowVisible(danger_, limit);
 	form_->setRowVisible(overtime_, limit);
+	form_->setRowVisible(startOnTake_, kind == TimerKind::Countdown || kind == TimerKind::CountUp);
 	form_->setRowVisible(format_, kind != TimerKind::Clock);
 	form_->setRowVisible(seconds_, kind == TimerKind::Clock);
 	adjustSize();
@@ -122,6 +126,7 @@ Timer TimerDialog::timer() const
 	t.warningMs = msOf(warning_);
 	t.dangerMs = msOf(danger_);
 	t.overtime = overtime_->isChecked();
+	t.startOnTake = startOnTake_->isChecked();
 	t.format = TimeFormat(format_->currentData().toInt());
 	t.clockSeconds = seconds_->isChecked();
 	return t;

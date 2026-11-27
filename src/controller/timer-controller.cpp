@@ -23,6 +23,23 @@ void TimerController::loadProject(const Project &project)
 {
 	project_ = project;
 	changed(false); // Just read: nothing new to save.
+	Q_EMIT onAirChanged(true);
+}
+
+void TimerController::take()
+{
+	if (!project_.take(now()))
+		return;
+	changed();
+	Q_EMIT onAirChanged(false);
+}
+
+void TimerController::clear()
+{
+	if (!project_.clear())
+		return;
+	changed();
+	Q_EMIT onAirChanged(false);
 }
 
 void TimerController::select(const QString &id)
@@ -140,7 +157,11 @@ void TimerController::removeTimer(const QString &id)
 	project_.timers.removeAt(i);
 	if (project_.selectedId == id)
 		project_.selectedId = project_.timers[qMin(i, int(project_.timers.size()) - 1)].id;
+	// The timer on air goes off air with it.
+	const bool wasOnAir = project_.onAirId == id && project_.clear();
 	changed();
+	if (wasOnAir)
+		Q_EMIT onAirChanged(false);
 }
 
 void TimerController::moveTimer(int from, int to)
@@ -183,7 +204,14 @@ void TimerController::removeStyle(const QString &id)
 	for (auto &t : project_.timers)
 		if (t.styleId == id)
 			t.styleId = project_.styles.first().id;
+	// The timer on air stays on air, at once in the style it has now.
+	const bool onAirStyle = project_.onAirStyleId == id;
+	if (onAirStyle)
+		if (const Timer *t = project_.find(project_.onAirId))
+			project_.onAirStyleId = t->styleId;
 	changed();
+	if (onAirStyle)
+		Q_EMIT onAirChanged(true);
 }
 
 void TimerController::setMessageText(const QString &text)

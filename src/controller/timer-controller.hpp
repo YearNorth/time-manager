@@ -21,12 +21,17 @@ public:
 	Now now() const;
 	void loadProject(const Project &project);
 
-	// The selected timer: the panel's commands and hotkeys act on it, and the TimeManager source
-	// shows it, as QuickOverlay's source shows what is on air.
+	// The selected timer: the panel's commands and hotkeys act on it, and TAKE puts it on air.
 	const Timer *selected() const { return project_.find(project_.selectedId); }
 	void select(const QString &id);
 	void selectNext();
 	void selectPrevious();
+
+	// TAKE puts the selected timer on air (and starts it, unless it says not to); Clear takes
+	// what is on air away. Both with OBS's transition.
+	bool canTake() const { return project_.canTake(); }
+	void take();
+	void clear();
 
 	void toggle(const QString &id);
 	void reset(const QString &id);
@@ -56,6 +61,8 @@ public:
 
 Q_SIGNALS:
 	void stateChanged();
+	// What is on air changed: the channel shows it, with a transition or, with cut, at once.
+	void onAirChanged(bool cut);
 	// Something worth saving now: the collection is saved, so a crash loses nothing.
 	void configurationChanged();
 

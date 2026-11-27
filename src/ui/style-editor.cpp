@@ -2,7 +2,6 @@
 // Copyright (C) 2026 YearNorth
 #include "ui/style-editor.hpp"
 #include "controller/timer-controller.hpp"
-#include "obs/timer-source.hpp"
 #include "ui/look.hpp"
 #include "ui/style-preview.hpp"
 
@@ -165,10 +164,9 @@ QListWidget::item { padding: 2px 4px; }
 	preview_ = new StylePreview;
 	columns->addWidget(preview_, 1);
 
-	// The preview draws a private TimeManager source in the style being edited.
-	previewSource_ = timersource::createPreview(styleId_);
-	if (previewSource_)
-		obs_source_inc_showing(previewSource_);
+	// Shown while the editor is open, so its sources draw as on air.
+	previewScene_ = obs_scene_create_private("TimeManager preview");
+	obs_source_inc_showing(obs_scene_get_source(previewScene_));
 
 	connect(styles_, &QComboBox::currentIndexChanged, this, [this](int i) {
 		if (!loading_ && i >= 0)
@@ -251,10 +249,10 @@ QListWidget::item { padding: 2px 4px; }
 StyleEditor::~StyleEditor()
 {
 	preview_->shutdownDisplay();
-	if (previewSource_) {
-		obs_source_dec_showing(previewSource_);
-		obs_source_release(previewSource_);
-	}
+	obs_source_dec_showing(obs_scene_get_source(previewScene_));
+	scenes::clear(previewScene_);
+	obs_scene_release(previewScene_);
+	scenes::releaseAll(previewCache_);
 }
 
 void StyleEditor::retirePreview()
@@ -272,12 +270,6 @@ void StyleEditor::showStyle(const QString &styleId)
 	if (!controller_ || !controller_->project().findStyle(styleId))
 		return;
 	styleId_ = styleId;
-	if (previewSource_) {
-		obs_data_t *settings = obs_data_create();
-		obs_data_set_string(settings, "preview_style", styleId.toUtf8().constData());
-		obs_source_update(previewSource_, settings);
-		obs_data_release(settings);
-	}
 	refresh();
 }
 
@@ -304,8 +296,21 @@ void StyleEditor::refresh()
 	for (int k = 0; k < elementKinds && k < style->elements.size(); ++k)
 		elements_->item(k)->setCheckState(style->elements[k].visible ? Qt::Checked : Qt::Unchecked);
 	loading_ = false;
-	preview_->setContent(previewSource_, *style);
+	rebuildPreview();
+	preview_->setContent(obs_scene_get_source(previewScene_), *style);
 	loadElement();
+}
+
+void StyleEditor::rebuildPreview()
+{
+	const auto &project = controller_->project();
+	const QString timerId = project.selectedId;
+	if (previewBuilt_.styleId != styleId_ || previewBuilt_.timerId != timerId) {
+		previewBuilt_ = scenes::build(previewScene_, previewCache_, project, timerId, styleId_, true);
+		scenes::releaseUnused(previewCache_, previewBuilt_.keys);
+	} else {
+		scenes::place(previewBuilt_, project, true);
+	}
 }
 
 void StyleEditor::loadElement()
