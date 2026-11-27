@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 YearNorth
+// The timers on the Qt thread: every command from the panel and the hotkeys runs here, changes the
+// project and publishes a copy to the sources (board). Each change is saved with the scene
+// collection, so a running timer survives a crash of OBS.
+#pragma once
+
+#include "model/timer.hpp"
+
+#include <QObject>
+
+namespace timemanager {
+
+class TimerController : public QObject {
+	Q_OBJECT
+
+public:
+	explicit TimerController(QObject *parent = nullptr);
+
+	const Project &project() const { return project_; }
+	Now now() const;
+	void loadProject(const Project &project);
+
+	// The selected timer: the panel's commands and hotkeys act on it, and sources set to
+	// "selected timer" show it.
+	const Timer *selected() const { return project_.find(project_.selectedId); }
+	void select(const QString &id);
+	void selectNext();
+	void selectPrevious();
+
+	void toggle(const QString &id);
+	void reset(const QString &id);
+	void adjust(const QString &id, qint64 deltaMs);
+	// The same on the selected timer, for the hotkeys.
+	void toggleSelected();
+	void resetSelected();
+	void addMinuteSelected() { adjust(project_.selectedId, 60000); }
+	void removeMinuteSelected() { adjust(project_.selectedId, -60000); }
+
+	// Definitions: a changed definition keeps the timer's run state.
+	void addTimer(Timer timer);
+	void updateTimer(const Timer &definition);
+	void duplicateTimer(const QString &id);
+	void removeTimer(const QString &id); // The last timer is kept.
+	void moveTimer(int from, int to);
+
+	void setMessageText(const QString &text);
+	void setMessageVisible(bool visible);
+	void toggleMessage() { setMessageVisible(!project_.message.visible); }
+
+Q_SIGNALS:
+	void stateChanged();
+	// Something worth saving now: the collection is saved, so a crash loses nothing.
+	void configurationChanged();
+
+private:
+	void changed(bool save = true);
+	void log(const char *what, const Timer &timer) const;
+
+	Project project_;
+};
+
+} // namespace timemanager

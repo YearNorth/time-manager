@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 YearNorth
+// Timers, the speaker message and their saved format. QtCore only, no OBS: tested on its own.
+//
+// Time comes from two clocks, always passed in (Now), never read here:
+// - the steady (monotonic) clock runs countdowns and count-ups, so a change of the system time or
+//   a slow frame never moves a running timer;
+// - the wall clock gives the time of day (clock, "until 14:30") and lets a running timer survive a
+//   restart: it is saved as the wall time it started at, and read back against the steady clock.
+#pragma once
+
+#include <QByteArray>
+#include <QString>
+#include <QTime>
+#include <QVector>
+
+namespace timemanager {
+
+struct Now {
+	qint64 steadyMs = 0; // Monotonic milliseconds.
+	qint64 wallMs = 0;   // Milliseconds since the epoch, UTC.
+	int utcOffsetS = 0;  // Local time minus UTC, for the time of day.
+};
+
+enum class TimerKind {
+	Countdown, // From a duration down to zero, then over time.
+	CountUp,   // From zero up.
+	Target,    // Down to a time of day ("until 14:30"): always running.
+	Clock,     // The time of day: always running.
+};
+
+enum class TimeFormat {
+	Auto,                // 05:00, and 1:05:00 from one hour.
+	MinutesSeconds,      // 65:00: minutes past 59.
+	HoursMinutesSeconds, // 0:05:00 always.
+};
+
+// How a timer is doing, for its colour: before the warning, after it, in the last part, over time.
+enum class Phase { Normal, Warning, Danger, Overtime };
+
+struct Timer {
+	QString id; // Stable: sources, hotkeys and (later) other plugins refer to it.
+	QString name;
+	TimerKind kind = TimerKind::Countdown;
+	qint64 durationMs = 5 * 60 * 1000;
+	QTime target = QTime(12, 0);
+	qint64 warningMs = 2 * 60 * 1000; // Remaining time that turns it amber; 0 = never.
+	qint64 dangerMs = 30 * 1000;      // Remaining time that turns it red; 0 = only over time.
+	bool overtime = true;             // After zero: count over time (-00:12), or stop at 00:00.
+	TimeFormat format = TimeFormat::Auto;
+	bool clockSeconds = true; // The clock with seconds (14:30:05) or without (14:30).
+
+	// Run state: elapsed time before the current run, and the steady time the run started at.
+	bool running = false;
+	qint64 elapsedBeforeMs = 0;
+	qint64 runStartSteadyMs = 0;
+
+	// Kinds driven by the time of day ignore start, pause and reset.
+	bool controllable() const { return kind == TimerKind::Countdown || kind == TimerKind::CountUp; }
+	// Countdown and target count towards a limit and change colour; the others do not.
+	bool hasLimit() const { return kind == TimerKind::Countdown || kind == TimerKind::Target; }
+	qint64 elapsedMs(const Now &now) const;
+	// Time left before zero (negative over time). Countdown and target only.
+	qint64 remainingMs(const Now &now) const;
+	// Has it been started since the last reset (running or paused)?
+	bool started() const { return running || elapsedBeforeMs != 0; }
+	Phase phase(const Now &now) const;
+	// What the source and the panel show.
+	QString display(const Now &now) const;
+
+	void start(const Now &now);
+	void pause(const Now &now);
+	void toggle(const Now &now);
+	void reset();
+	// Adds time to what the timer shows: a countdown gets more time left, a count-up more elapsed.
+	void adjust(qint64 deltaMs, const Now &now);
+};
+
+// "05:00", "1:02:03", "-00:12". Seconds rounded the way a stage timer counts: a countdown shows
+// 05:00 until five minutes have fully gone, and reaches 00:00 exactly at zero.
+QString formatDuration(qint64 ms, TimeFormat format, bool roundUp);
+
+struct Message {
+	QString text;
+	bool visible = false;
+};
+
+struct Project {
+	static constexpr int formatVersion = 1;
+	QVector<Timer> timers;
+	Message message;
+	QString selectedId;
+
+	Timer *find(const QString &id);
+	const Timer *find(const QString &id) const;
+	int indexOf(const QString &id) const;
+
+	// Saved with the scene collection. A running timer is saved as the wall time it started at.
+	QByteArray toJson(const Now &now) const;
+	// Empty or unreadable data gives the default project: one five-minute countdown.
+	static Project fromJson(const QByteArray &json, const Now &now);
+	static Project defaults();
+};
+
+QString newId();
+// The name of the default timer, in OBS's language (set by the plugin at load).
+void setDefaultTimerName(const QString &name);
+QString defaultTimerName();
+
+} // namespace timemanager
