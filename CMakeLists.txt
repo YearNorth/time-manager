@@ -62,7 +62,8 @@ file(GLOB TIMEMANAGER_LOCALES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/dat
 
 # Timers, message and their saved format: QtCore only, no OBS, with tests of their own.
 add_library(tm-model STATIC
-  src/model/timer.cpp src/model/timer.hpp)
+  src/model/timer.cpp src/model/timer.hpp
+  src/model/integration.cpp src/model/integration.hpp)
 target_include_directories(tm-model PUBLIC src)
 target_link_libraries(tm-model PUBLIC Qt6::Core)
 
@@ -74,11 +75,13 @@ add_library(time-manager MODULE
   src/obs/element-source.cpp src/obs/element-source.hpp
   src/obs/element-scene.cpp src/obs/element-scene.hpp
   src/obs/channel-renderer.cpp src/obs/channel-renderer.hpp
+  src/obs/integration.cpp src/obs/integration.hpp
   src/ui/look.cpp src/ui/look.hpp
   src/surface/render-surface.cpp src/surface/render-surface.hpp
   src/ui/style-editor.cpp src/ui/style-editor.hpp
   src/ui/style-preview.cpp src/ui/style-preview.hpp
   src/ui/timer-dialog.cpp src/ui/timer-dialog.hpp
+  src/ui/timer-table.cpp src/ui/timer-table.hpp
   src/ui/timer-dock.cpp src/ui/timer-dock.hpp)
 target_include_directories(time-manager PRIVATE src)
 target_link_libraries(time-manager PRIVATE tm-model OBS::libobs OBS::obs-frontend-api Qt6::Core Qt6::Gui Qt6::Widgets)
@@ -123,7 +126,9 @@ endforeach()
 option(TIMEMANAGER_BUILD_TESTS "Build the tests" ON)
 if(TIMEMANAGER_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
   enable_testing()
-  add_executable(tm-timer-tests tests/timer-tests.cpp)
-  target_link_libraries(tm-timer-tests PRIVATE tm-model)
-  add_test(NAME timer COMMAND tm-timer-tests)
+  foreach(_test timer integration)
+    add_executable(tm-${_test}-tests tests/${_test}-tests.cpp)
+    target_link_libraries(tm-${_test}-tests PRIVATE tm-model)
+    add_test(NAME ${_test} COMMAND tm-${_test}-tests)
+  endforeach()
 endif()

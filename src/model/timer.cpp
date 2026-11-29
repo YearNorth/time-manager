@@ -207,6 +207,39 @@ QString clockText(const Now &now, bool seconds)
 	return seconds ? text + QLatin1Char(':') + two(s % 60) : text;
 }
 
+qint64 parseDuration(const QString &text)
+{
+	const QStringList parts = text.trimmed().split(QLatin1Char(':'));
+	if (parts.isEmpty() || parts.size() > 3)
+		return -1;
+	qint64 values[3] = {0, 0, 0};
+	for (int i = 0; i < parts.size(); ++i) {
+		bool ok = false;
+		values[i] = parts[i].trimmed().toLongLong(&ok);
+		if (!ok || values[i] < 0 || (i > 0 && values[i] > 59))
+			return -1;
+	}
+	qint64 seconds = 0;
+	if (parts.size() == 1)
+		seconds = values[0] * 60; // A single number is minutes.
+	else if (parts.size() == 2)
+		seconds = values[0] * 60 + values[1];
+	else
+		seconds = values[0] * 3600 + values[1] * 60 + values[2];
+	return seconds <= 86399 ? seconds * 1000 : -1;
+}
+
+QTime parseTimeOfDay(const QString &text)
+{
+	const QString t = text.trimmed();
+	for (const auto &format : {QStringLiteral("H:mm"), QStringLiteral("H:mm:ss")}) {
+		const QTime time = QTime::fromString(t, format);
+		if (time.isValid())
+			return time;
+	}
+	return {};
+}
+
 qint64 Timer::elapsedMs(const Now &now) const
 {
 	return elapsedBeforeMs + (running ? std::max<qint64>(0, now.steadyMs - runStartSteadyMs) : 0);
@@ -464,6 +497,8 @@ QByteArray Project::toJson(const Now &now) const
 	root["selected"] = selectedId;
 	root["onAir"] = onAirId;
 	root["onAirStyle"] = onAirStyleId;
+	if (!transition.isEmpty())
+		root["transition"] = transition;
 	return QJsonDocument(root).toJson(QJsonDocument::Compact);
 }
 
@@ -531,6 +566,7 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 	project.selectedId = root["selected"].toString();
 	project.onAirId = root["onAir"].toString();
 	project.onAirStyleId = root["onAirStyle"].toString();
+	project.transition = root["transition"].toString();
 	if (project.timers.isEmpty()) {
 		Timer t = defaults().timers.first();
 		t.styleId = project.styles.first().id;

@@ -31,16 +31,27 @@ QString styleSheet();
 namespace icon {
 extern const char *info;
 extern const char *plus;
-extern const char *edit;
 extern const char *trash;
 extern const char *reset;
 extern const char *minus;
 extern const char *editor; // EasyMatrix's layers: the styles' editor.
 extern const char *clear;  // EasyMatrix's cross: Clear.
+extern const char *lists;  // QuickOverlay's list: the Scaletta.
+extern const char *rowAdd;
+extern const char *rowRemove;
+// OBS's eye (the visibility of a source in its Sources list), filled: the Push Message on air.
+extern const char *eye;
+// A speech bubble: the Push Message.
+extern const char *message;
+// Start and pause, as a media player's: the timer's time runs or stops.
+extern const char *play;
+extern const char *pause;
 } // namespace icon
 
 // Text colour, and a faint version for disabled buttons.
 QIcon lineIcon(const char *body);
+// For a checkable button: grey when off, white when on (on the button's red).
+QIcon toggleIcon(const char *body);
 // Square 26 x 26 icon button, fixed in the style sheet too, so no theme can stretch it.
 QPushButton *iconButton(const char *body, const QString &description, const QString &fallbackText);
 // Re-reads the style sheet after a property the sheet selects on has changed.

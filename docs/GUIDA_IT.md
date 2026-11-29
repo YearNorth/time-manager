@@ -25,7 +25,7 @@ Riavvia OBS: in **Pannelli → TimeManager** trovi il pannello. Il pulsante **i*
 ## 3. Il primo timer in due minuti
 
 1. Nella scena del monitor del relatore (o dello streaming) aggiungi la sorgente **TimeManager** (Fonti → + → TimeManager). Mettila sopra le altre fonti: è grande quanto la tela ed è trasparente dove non disegna niente.
-2. Nel pannello c'è già un timer, «Intervento», da 5 minuti. Doppio clic per cambiarne nome e durata.
+2. Nel pannello c'è già un timer, «Intervento», da 5 minuti. Doppio clic per aprirlo nella **Scaletta** e cambiarne nome e durata.
 3. Il timer selezionato ha il pallino arancione: è **pronto**.
 4. Premi **TAKE**: il timer entra con la transizione di OBS, parte, e il pallino diventa rosso (**in onda**).
 5. Premi **Clear** per toglierlo dall'onda.
@@ -34,23 +34,33 @@ Riavvia OBS: in **Pannelli → TimeManager** trovi il pannello. Il pulsante **i*
 
 Il pannello resta aperto durante tutto lo spettacolo.
 
-- **In alto a destra**: Informazioni, Stili (l'editor), Nuovo timer, Modifica, Elimina.
-- **L'elenco dei timer**: pallino rosso su quello in onda, arancione su quello pronto. Un timer partito ha un triangolo verde se corre e due barre arancioni se è in pausa. A destra il tempo, nel suo colore. Si trascina per riordinare; doppio clic per modificare; clic destro per modificare, duplicare, spostare o eliminare.
-- **Il tempo grande** è quello del timer selezionato.
-- **I comandi** agiscono sul timer selezionato:
-  - **Riporta all'inizio**;
-  - **−1** e **+1**: un minuto in meno o in più (anche prima di partire, e anche mentre corre);
-  - **Avvia / Pausa**.
-- **TAKE** (anche ⌘+Invio su Mac, Ctrl+Invio su Windows) manda in onda il timer selezionato e lo avvia; **Clear** (la croce) lo toglie dall'onda. TAKE è spento quando il timer selezionato è già in onda così com'è.
-- **Messaggio al relatore**: in fondo al pannello (sezione 8).
+- **In alto a sinistra**, sul timer selezionato: **riporta all'inizio**, **−1** e **+1** (un minuto in meno o in più, anche prima di partire e mentre corre); poi il **fumetto** del Push Message (sezione 8).
+- **In alto a destra**: Informazioni, **Scaletta** (i timer in una tabella, sezione 5) e **Stili** (l'editor, sezione 7).
+- **L'elenco dei timer**: pallino rosso su quello in onda, arancione su quello pronto. Un timer partito ha un triangolo verde se corre e due barre arancioni se è in pausa. A destra il tempo, nel suo colore. Si trascina per riordinare; doppio clic apre la sua riga nella Scaletta; clic destro per modificarlo, aprirlo nella Scaletta, duplicarlo, spostarlo, eliminarlo o aggiungere un nuovo timer.
+- **La riga del TAKE**, l'ultima, serve solo a mandare in onda, ed è uguale in tutti i plugin YearNorth:
+  - la **transizione del TAKE** (sezione 9);
+  - **TAKE** (anche ⌘+Invio su Mac, Ctrl+Invio su Windows) manda in onda il timer selezionato e lo avvia; è spento quando il timer selezionato è già in onda così com'è;
+  - **Avvia / Pausa** (triangolo o due barre), subito a destra del TAKE: avvia o ferma il tempo del timer **in onda**, come Continue in QuickOverlay agisce su ciò che è in onda; se niente è in onda, il timer selezionato;
+  - **Clear** (la croce) lo toglie dall'onda;
+  - sotto, una barra rossa sottile segue la transizione in corso.
 
 **Pronto e in onda.** Selezionare un altro timer non cambia la sorgente: lo prepari mentre quello in onda continua, e lo mandi in onda con TAKE. Il timer tolto dall'onda continua a contare finché non lo metti in pausa.
 
 **TAKE sul timer in onda.** Se cambi lo stile del timer in onda, TAKE lo rimanda in onda nel nuovo stile, con una transizione e senza farlo ripartire.
 
-## 5. I timer
+## 5. I timer e la Scaletta
 
-Nuovo timer (**+**) o Modifica: una finestra con le impostazioni del timer.
+**La Scaletta** (icona dell'elenco nel pannello) è la tabella dei timer dell'evento, una riga per intervento, come la Scaletta di QuickOverlay. Resta sopra OBS e si può tenere aperta durante lo spettacolo.
+
+- Il **numero** si trascina per riordinare le righe.
+- La **casella** seleziona la riga; quella nel titolo della colonna seleziona tutte le righe, o nessuna. Un valore dato a una riga selezionata (tipo, stile, durata, soglie, caselle, formato) vale per tutte le selezionate; il nome resta di ogni riga.
+- Le celle si modificano sul posto: doppio clic e scrivi. La durata si scrive come 5 (minuti), 5:30 o 1:05:00; l'orario di fine come 14:30. Un valore non valido viene rifiutato e la cella torna com'era.
+- Le celle che il tipo di timer non usa sono grigie.
+- In alto: **nuovo timer** dopo la riga scelta, con il suo stile, ed **elimina** le righe selezionate (con conferma; almeno un timer resta). Clic destro per nuovo, duplica, sposta ed elimina.
+
+Le modifiche valgono subito, anche per il timer in onda.
+
+Le stesse impostazioni sono anche in una finestra, con il clic destro su un timer nel pannello → **Modifica…**:
 
 - **Nome**: appare nella sorgente se lo stile mostra il nome.
 - **Tipo**:
@@ -97,23 +107,28 @@ Le posizioni sono in pixel di uno stile 1920 × 1080 e vengono scalate sulla tel
 
 Ogni modifica vale subito, anche per ciò che è in onda.
 
-## 8. Il messaggio al relatore
+## 8. Push Message: il messaggio al relatore
 
-In fondo al pannello scrivi il messaggio e premi **Invio** o **Mostra**: compare con una dissolvenza dove lo stile del timer in onda mette il messaggio. Il pulsante diventa rosso, **Nascondi**, e un clic lo fa sparire. Un messaggio vuoto non si mostra.
+Il **fumetto** in alto nel pannello apre un piccolo riquadro con la casella del messaggio e l'**occhio** (lo stesso di OBS per la visibilità delle fonti). Scrivi e premi **Invio** o l'occhio: il messaggio compare con una dissolvenza dove lo stile del timer in onda lo mette. Il riquadro si chiude con Esc o con un clic altrove; il fumetto resta rosso finché il messaggio è in onda, e il suo suggerimento mostra il testo. Per toglierlo riapri il fumetto e premi l'occhio, oppure usa l'hotkey. Un messaggio vuoto non si mostra.
 
 Il messaggio è uno solo per tutti i timer e resta anche cambiando timer.
 
 ## 9. Transizioni, FlyingLayers ed EasyMatrix
 
-La transizione di TAKE e Clear è una copia privata di quella **scelta nelle transizioni di OBS** (Dissolvenza, Taglio, FlyingLayers…), con le sue impostazioni e la sua **durata**. Se in OBS scegli un'altra transizione o ne cambi le impostazioni, TimeManager la segue. Se una transizione non si può copiare, usa una Dissolvenza.
+La transizione di TAKE e Clear si sceglie nell'elenco a sinistra del TAKE, come in QuickOverlay ed EasyMatrix:
+
+- **Follow Program** (il valore iniziale): la stessa del Program, quella scelta nelle transizioni di OBS; se in OBS ne scegli un'altra, TimeManager la segue;
+- oppure una delle **transizioni di OBS** (Dissolvenza, Taglio, FlyingLayers…), solo per TimeManager: il Program resta con la sua. Per esempio la scena in taglio e il timer in dissolvenza.
+
+Si sceglie solo il tipo: la **durata** è sempre quella delle transizioni di OBS. TimeManager usa una copia privata della transizione, con le sue impostazioni, e la segue se le cambi. Se in OBS la rinomini la scelta resta; se la elimini, TimeManager torna alla transizione del Program finché non la ricrei. La scelta si salva con la collezione di scene. Se una transizione non si può copiare, usa una Dissolvenza.
 
 Con **FlyingLayers**, tra due timer con lo **stesso stile** il messaggio e l'orologio restano fermi, mentre nome e tempo escono ed entrano con gli effetti di FlyingLayers. Tra stili diversi tutti gli elementi escono ed entrano.
 
-Con **EasyMatrix** il timer va solo sulle uscite la cui scena contiene la sorgente TimeManager: per esempio sul monitor del relatore, ma non sul LED wall.
+Con **EasyMatrix** il timer va solo sulle uscite la cui scena contiene la sorgente TimeManager: per esempio sul monitor del relatore, ma non sul LED wall. TimeManager offre a EasyMatrix anche un'interfaccia per includere un timer nei suoi preset e mandarlo in onda con il TAKE delle uscite ([INTEGRATION.md](INTEGRATION.md)); finché EasyMatrix non la usa, TimeManager funziona da solo.
 
 ## 10. Hotkey
 
-In **Impostazioni → Tasti di scelta rapida** trovi «TimeManager: TAKE», «Clear», «avvia o pausa», «riporta all'inizio», «+1 minuto», «-1 minuto», «timer successivo», «timer precedente» e «mostra o nascondi il messaggio». Tutte tranne TAKE e Clear agiscono sul timer selezionato. Si salvano con la collezione di scene; con uno Stream Deck si usano attraverso le hotkey di OBS.
+In **Impostazioni → Tasti di scelta rapida** trovi «TimeManager: TAKE», «Clear», «avvia o pausa», «riporta all'inizio», «+1 minuto», «-1 minuto», «timer successivo», «timer precedente» e «mostra o nascondi il messaggio». «Avvia o pausa» agisce sul timer in onda, come il pulsante accanto al TAKE; le altre, tranne TAKE e Clear, sul timer selezionato. Si salvano con la collezione di scene; con uno Stream Deck si usano attraverso le hotkey di OBS.
 
 ## 11. Dove sono i dati
 
@@ -130,7 +145,7 @@ Chiudi OBS e cancella `time-manager.plugin` (macOS) o la cartella `time-manager`
 - Un solo timer in onda alla volta.
 - Tra due stili diversi gli elementi non volano da una posizione all'altra: escono ed entrano.
 - Nessun comando via obs-websocket né controllo dal telefono: si usano pannello e hotkey.
-- Nessun collegamento con EasyMatrix (un preset che avvia un timer) né con MultiMonitor.
+- L'interfaccia per i preset di EasyMatrix c'è, ma EasyMatrix non la usa ancora: i timer nei preset arriveranno con un aggiornamento di EasyMatrix. Nessun collegamento con MultiMonitor.
 - Le durate arrivano a 23:59:59; «Fino a un orario» usa solo l'ora del giorno, non la data.
 - I testi sono disegnati da TimeManager con i caratteri installati nel sistema: lo stesso carattere può apparire leggermente diverso tra macOS e Windows.
 

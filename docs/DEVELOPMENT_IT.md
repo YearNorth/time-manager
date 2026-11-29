@@ -17,19 +17,21 @@ Come funziona dentro, per chi legge o modifica il codice. Per installazione e us
 - **Sorgenti** (`src/obs/`):
   - `element-source`: un elemento di uno stile per un timer, privato e non nella lista di OBS. È grande quanto il riquadro dell'elemento sulla tela; il testo è disegnato con Qt (`QPainter` su `QImage`) e caricato come texture quando cambia, allineato e ridotto se non ci sta. Le fonti di testo di OBS non si usano: quella FreeType su macOS perde i glifi alle dimensioni di un timer da palco (diverse centinaia di pixel), e con Qt il testo è uguale su macOS e Windows;
   - `element-scene`: un timer in uno stile come scena privata di sorgenti elemento, da una cache per chiave (stile, elemento, timer). Messaggio e orologio non dipendono dal timer: sono la stessa sorgente per tutti i timer di uno stile, così con FlyingLayers restano fermi. Il messaggio ha una dissolvenza di 300 ms quando compare e scompare (transizioni di mostra/nascondi dell'elemento di scena);
-  - `channel-renderer`: il canale, come in QuickOverlay. Tre scene private (A, B, vuota) e una copia privata della transizione scelta in OBS, con le sue impostazioni, seguita quando cambia; durata di OBS letta a ogni TAKE; la fine di una transizione privata si legge dal suo tempo. TAKE costruisce la scena libera e ci passa; Clear passa alla vuota; un cambio di stile o del messaggio riposiziona gli elementi in onda senza transizione;
+  - `channel-renderer`: il canale, come in QuickOverlay. Tre scene private (A, B, vuota) e una copia privata di una transizione dell'utente, con le sue impostazioni: quella scelta nel pannello per nome (`Project::transition`), oppure con Follow Program, o se quella scelta non c'è più, quella del Program; segue rinomina e cambi; espone l'avanzamento per la barra del pannello; durata di OBS letta a ogni TAKE; la fine di una transizione privata si legge dal suo tempo. TAKE costruisce la scena libera e ci passa; Clear passa alla vuota; un cambio di stile o del messaggio riposiziona gli elementi in onda senza transizione;
   - `timer-source`: la sorgente «TimeManager», grande quanto la tela, che disegna la transizione del canale. Il suo id è quello della prima sorgente della 0.1.0 (`time_manager_timer`), così le sorgenti già nelle scene restano.
+- **Interfaccia per EasyMatrix** (`src/obs/integration.*`, `src/model/integration.*`, testata): `time_manager_api`, `time_manager_state`, `time_manager_prepare`, `time_manager_take`, `time_manager_clear` e il segnale `time_manager_changed` sul proc handler di OBS, come QuickOverlay. Descritta in [INTEGRATION.md](INTEGRATION.md).
 - **Controller** (`src/controller/`): sul thread di Qt esegue i comandi di pannello e hotkey, pubblica lo stato e chiede il salvataggio della collezione (250 ms dopo l'ultima modifica).
-- **Interfaccia** (`src/ui/`): stile e icone di EasyMatrix (come in QuickOverlay); il pannello; la finestra del timer; l'editor degli stili, non modale, con anteprima disegnata da OBS (`surface/render-surface.*` da QuickOverlay) costruita con lo stesso codice della messa in onda.
+- **Interfaccia** (`src/ui/`): stile e icone di EasyMatrix (come in QuickOverlay); il pannello (in alto ↺ − + e il fumetto del Push Message, che apre un piccolo riquadro con testo e occhio; Informazioni, Scaletta, Stili; elenco; riga del TAKE con transizione, TAKE, ▶/❚❚ sul timer in onda e Clear, tutti con lo stesso spazio); la **Scaletta** (`timer-table.*`), la tabella dei timer ripresa da quella di QuickOverlay, con selezione multipla (`TimerController::editTimers`) e durate lette da `parseDuration` e `parseTimeOfDay`; la finestra del timer; l'editor degli stili, non modale, con anteprima disegnata da OBS (`surface/render-surface.*` da QuickOverlay) costruita con lo stesso codice della messa in onda.
 - **Hotkey di OBS**: TAKE, Clear, avvia/pausa, riporta all'inizio, ±1 minuto, timer successivo e precedente, messaggio; salvate con la collezione.
 
 Le azioni sono scritte nel log di OBS (`[time-manager]`).
 
 ## Prossimi passi
 
-1. Richieste vendor obs-websocket per gli stessi comandi, per Companion.
-2. Elementi che volano anche tra stili diversi con FlyingLayers.
-3. Integrazione con EasyMatrix (un preset avvia un timer) e stato verso MultiMonitor, con l'interfaccia comune della suite.
+1. In EasyMatrix: il timer nei preset, il richiamo che chiama `prepare`, il TAKE che chiama `take` (piano, 5.6).
+2. Richieste vendor obs-websocket per gli stessi comandi, per Companion.
+3. Elementi che volano anche tra stili diversi con FlyingLayers.
+4. Stato verso MultiMonitor.
 
 ## Requisiti
 
@@ -77,7 +79,7 @@ Pacchetti: `python3 scripts/package-release.py` (in `release/<versione>/`, con `
 - `src/controller/`: il controller sul thread di Qt
 - `src/obs/`: stato condiviso, sorgente elemento, scene degli elementi, canale, sorgente TimeManager
 - `src/surface/`: superficie `obs_display` (da QuickOverlay)
-- `src/ui/`: stile e icone, pannello, finestra del timer, editor degli stili e la sua anteprima
+- `src/ui/`: stile e icone, pannello, Scaletta, finestra del timer, editor degli stili e la sua anteprima
 - `tests/`: test del modello (`ctest --test-dir build-release-mac`)
 - `data/locale/`: traduzioni (en-US, it-IT)
 - `cmake/`: toolchain clang-cl per Windows, Info.plist e risorsa di versione

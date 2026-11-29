@@ -27,6 +27,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include "obs/board.hpp"
 #include "obs/channel-renderer.hpp"
 #include "obs/element-source.hpp"
+#include "obs/integration.hpp"
 #include "obs/timer-source.hpp"
 #include "ui/timer-dock.hpp"
 
@@ -58,8 +59,8 @@ constexpr const char *kConfigKey = "time-manager";
 // Key of the hotkey bindings, saved with the collection like OBS's own frontend hotkeys.
 constexpr const char *kHotkeysKey = "time-manager-hotkeys";
 
-// The commands as OBS hotkeys: TAKE and Clear, and the others on the selected timer. Settings →
-// Hotkeys, and Stream Deck through OBS.
+// The commands as OBS hotkeys: TAKE, Clear, and start/pause on the timer on air as the TAKE row's;
+// the others on the selected timer. Settings → Hotkeys, and Stream Deck through OBS.
 struct Command {
 	const char *name; // Stable: the saved bindings refer to it.
 	const char *textKey;
@@ -69,7 +70,7 @@ struct Command {
 Command commands[] = {
 	{"time_manager.take", "Hotkey.Take", &TimerController::take},
 	{"time_manager.clear", "Hotkey.Clear", &TimerController::clear},
-	{"time_manager.toggle", "Hotkey.Toggle", &TimerController::toggleSelected},
+	{"time_manager.toggle", "Hotkey.Toggle", &TimerController::toggleOnAir},
 	{"time_manager.reset", "Hotkey.Reset", &TimerController::resetSelected},
 	{"time_manager.plus_minute", "Hotkey.PlusMinute", &TimerController::addMinuteSelected},
 	{"time_manager.minus_minute", "Hotkey.MinusMinute", &TimerController::removeMinuteSelected},
@@ -127,11 +128,15 @@ void on_frontend_event(enum obs_frontend_event event, void *)
 	if (renderer && event == OBS_FRONTEND_EVENT_SCENE_COLLECTION_CLEANUP)
 		renderer->reset();
 	// As EasyMatrix's TAKE: the transition chosen in OBS.
-	if (renderer && (event == OBS_FRONTEND_EVENT_TRANSITION_CHANGED ||
-			 event == OBS_FRONTEND_EVENT_TRANSITION_LIST_CHANGED ||
-			 event == OBS_FRONTEND_EVENT_SCENE_COLLECTION_CHANGED ||
-			 event == OBS_FRONTEND_EVENT_FINISHED_LOADING))
+	// The panel's transition, or the Program's (chosen in OBS) with Follow Program.
+	const bool transitions = event == OBS_FRONTEND_EVENT_TRANSITION_CHANGED ||
+				 event == OBS_FRONTEND_EVENT_TRANSITION_LIST_CHANGED ||
+				 event == OBS_FRONTEND_EVENT_SCENE_COLLECTION_CHANGED ||
+				 event == OBS_FRONTEND_EVENT_FINISHED_LOADING;
+	if (renderer && transitions)
 		renderer->followTransition();
+	if (dock && transitions)
+		dock->refreshTransition();
 	if (event == OBS_FRONTEND_EVENT_EXIT) {
 		if (dock)
 			dock->shutdown();
@@ -161,7 +166,10 @@ bool obs_module_load(void)
 	renderer = new timemanager::ChannelRenderer(controller, controller);
 	QObject::connect(controller, &TimerController::onAirChanged, renderer, &timemanager::ChannelRenderer::showOnAir);
 	QObject::connect(controller, &TimerController::stateChanged, renderer, &timemanager::ChannelRenderer::refresh);
+	QObject::connect(controller, &TimerController::transitionChosen, renderer,
+			 &timemanager::ChannelRenderer::followTransition);
 	dock = new timemanager::TimerDock(controller);
+	dock->setRenderer(renderer);
 	if (!obs_frontend_add_dock_by_id(kDockId, obs_module_text("TimeManager.DockTitle"), dock)) {
 		blog(LOG_ERROR, "[time-manager] failed to register dock '%s'", kDockId);
 		delete dock;
@@ -180,6 +188,8 @@ bool obs_module_load(void)
 		if (saveSoon)
 			saveSoon->start();
 	});
+	// For EasyMatrix's presets (docs/INTEGRATION.md); without EasyMatrix no one calls it.
+	timemanager::integration::install(controller);
 	obs_frontend_add_save_callback(on_save_load, nullptr);
 	obs_frontend_add_event_callback(on_frontend_event, nullptr);
 	registered = true;
@@ -200,6 +210,7 @@ void obs_module_unload(void)
 			obs_hotkey_unregister(c.id);
 			c.id = OBS_INVALID_HOTKEY_ID;
 		}
+	timemanager::integration::uninstall();
 	if (renderer)
 		renderer->shutdown();
 	delete dock;

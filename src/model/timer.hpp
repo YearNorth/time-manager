@@ -84,6 +84,11 @@ struct Timer {
 // "05:00", "1:02:03", "-00:12". Seconds rounded the way a stage timer counts: a countdown shows
 // 05:00 until five minutes have fully gone, and reaches 00:00 exactly at zero.
 QString formatDuration(qint64 ms, TimeFormat format, bool roundUp);
+// A duration typed by hand: "5" (minutes), "5:30", "1:05:00". -1 when it is not one, or beyond
+// 23:59:59.
+qint64 parseDuration(const QString &text);
+// A time of day typed by hand: "14:30" or "14:30:15". Invalid when it is not one.
+QTime parseTimeOfDay(const QString &text);
 
 // The time of day, "14:30:05" or "14:30".
 QString clockText(const Now &now, bool seconds);
@@ -144,6 +149,10 @@ struct Project {
 	// nothing on air.
 	QString onAirId;
 	QString onAirStyleId;
+	// The TAKE's transition, as in EasyMatrix and QuickOverlay: one of OBS's transitions by name,
+	// chosen in the panel; empty follows the Program's (the one chosen in OBS). The duration is
+	// always OBS's.
+	QString transition;
 
 	Timer *find(const QString &id);
 	const Timer *find(const QString &id) const;

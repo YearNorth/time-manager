@@ -8,6 +8,9 @@
 #include "model/timer.hpp"
 
 #include <QObject>
+#include <QStringList>
+
+#include <functional>
 
 namespace timemanager {
 
@@ -32,12 +35,24 @@ public:
 	bool canTake() const { return project_.canTake(); }
 	void take();
 	void clear();
+	// For EasyMatrix's presets (obs/integration.hpp): make a timer the selected one, or put it on
+	// air as TAKE does even if another one is selected. False when the id is not a timer.
+	bool prepareTimer(const QString &id);
+	bool takeTimer(const QString &id);
+
+	// The TAKE's transition: one of OBS's by name, empty to follow the Program's.
+	QString transition() const { return project_.transition; }
+	void setTransition(const QString &name);
 
 	void toggle(const QString &id);
 	void reset(const QString &id);
 	void adjust(const QString &id, qint64 deltaMs);
 	// The same on the selected timer, for the hotkeys.
 	void toggleSelected();
+	// The TAKE row's start/pause and its hotkey: the timer on air, or the selected one when
+	// nothing is on air.
+	QString runTargetId() const { return project_.find(project_.onAirId) ? project_.onAirId : project_.selectedId; }
+	void toggleOnAir() { toggle(runTargetId()); }
 	void resetSelected();
 	void addMinuteSelected() { adjust(project_.selectedId, 60000); }
 	void removeMinuteSelected() { adjust(project_.selectedId, -60000); }
@@ -45,6 +60,8 @@ public:
 	// Definitions: a changed definition keeps the timer's run state.
 	void addTimer(Timer timer);
 	void updateTimer(const Timer &definition);
+	// The same change to several timers at once (the Scaletta's selected rows), saved once.
+	void editTimers(const QStringList &ids, const std::function<void(Timer &)> &change);
 	void duplicateTimer(const QString &id);
 	void removeTimer(const QString &id); // The last timer is kept.
 	void moveTimer(int from, int to);
@@ -63,6 +80,8 @@ Q_SIGNALS:
 	void stateChanged();
 	// What is on air changed: the channel shows it, with a transition or, with cut, at once.
 	void onAirChanged(bool cut);
+	// The TAKE's transition was chosen in the panel: the renderer takes it.
+	void transitionChosen();
 	// Something worth saving now: the collection is saved, so a crash loses nothing.
 	void configurationChanged();
 

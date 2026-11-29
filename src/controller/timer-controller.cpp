@@ -34,6 +34,33 @@ void TimerController::take()
 	Q_EMIT onAirChanged(false);
 }
 
+bool TimerController::prepareTimer(const QString &id)
+{
+	if (!project_.find(id))
+		return false;
+	select(id);
+	return true;
+}
+
+bool TimerController::takeTimer(const QString &id)
+{
+	if (!project_.find(id))
+		return false;
+	select(id);
+	take(); // On air already in its style: nothing to do.
+	return true;
+}
+
+void TimerController::setTransition(const QString &name)
+{
+	if (name == project_.transition)
+		return;
+	project_.transition = name;
+	blog(LOG_INFO, "[time-manager] TAKE transition: %s", name.isEmpty() ? "Follow Program" : name.toUtf8().constData());
+	Q_EMIT transitionChosen();
+	changed();
+}
+
 void TimerController::clear()
 {
 	if (!project_.clear())
@@ -117,22 +144,45 @@ void TimerController::addTimer(Timer timer)
 	changed();
 }
 
+namespace {
+// A new definition over a timer: of the same kind the run goes on (a new duration applies to the
+// time already gone); of another kind it starts from the beginning.
+void applyDefinition(Timer &t, const Timer &definition)
+{
+	Timer updated = definition;
+	updated.id = t.id;
+	if (definition.kind == t.kind && t.controllable()) {
+		updated.running = t.running;
+		updated.elapsedBeforeMs = t.elapsedBeforeMs;
+		updated.runStartSteadyMs = t.runStartSteadyMs;
+	} else {
+		updated.reset();
+	}
+	t = updated;
+}
+} // namespace
+
 void TimerController::updateTimer(const Timer &definition)
 {
 	Timer *t = project_.find(definition.id);
 	if (!t)
 		return;
-	Timer updated = definition;
-	if (definition.kind == t->kind && t->controllable()) {
-		// Same kind: the run goes on. A new duration applies to the time already gone.
-		updated.running = t->running;
-		updated.elapsedBeforeMs = t->elapsedBeforeMs;
-		updated.runStartSteadyMs = t->runStartSteadyMs;
-	} else {
-		updated.reset();
-	}
-	*t = updated;
+	applyDefinition(*t, definition);
 	changed();
+}
+
+void TimerController::editTimers(const QStringList &ids, const std::function<void(Timer &)> &change)
+{
+	bool any = false;
+	for (const auto &id : ids)
+		if (Timer *t = project_.find(id)) {
+			Timer definition = *t;
+			change(definition);
+			applyDefinition(*t, definition);
+			any = true;
+		}
+	if (any)
+		changed();
 }
 
 void TimerController::duplicateTimer(const QString &id)

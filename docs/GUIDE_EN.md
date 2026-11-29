@@ -25,7 +25,7 @@ Restart OBS: the panel is in **Docks → TimeManager**. The **i** button shows t
 ## 3. Your first timer in two minutes
 
 1. In the scene of the speaker's monitor (or of the stream) add the **TimeManager** source (Sources → + → TimeManager). Put it above the other sources: it is as large as the canvas and transparent where it draws nothing.
-2. The panel already has a five-minute timer, "Talk". Double click it to change its name and duration.
+2. The panel already has a five-minute timer, "Talk". Double click it to open it in the **Scaletta** and change its name and duration.
 3. The selected timer has an orange dot: it is **ready**.
 4. Press **TAKE**: the timer comes in with OBS's transition, starts, and the dot turns red (**on air**).
 5. Press **Clear** to take it off air.
@@ -34,23 +34,33 @@ Restart OBS: the panel is in **Docks → TimeManager**. The **i** button shows t
 
 The panel stays open for the whole show.
 
-- **Top right**: About, Styles (the editor), New timer, Edit, Delete.
-- **The timer list**: red dot on the timer on air, orange on the one ready. A timer that has run has a green triangle while running and two orange bars when paused. On the right, its time in its colour. Drag to reorder; double click to edit; right click to edit, duplicate, move or delete.
-- **The large time** is the selected timer's.
-- **The commands** act on the selected timer:
-  - **Reset**: back to the start;
-  - **−1** and **+1**: one minute less or more (before it starts too, and while it runs);
-  - **Start / Pause**.
-- **TAKE** (also ⌘+Return on a Mac, Ctrl+Return on Windows) puts the selected timer on air and starts it; **Clear** (the cross) takes it off air. TAKE is greyed when the selected timer is already on air as it is.
-- **Message to the speaker**: at the bottom of the panel (section 8).
+- **Top left**, on the selected timer: **reset** (back to the start), **−1** and **+1** (one minute less or more, before it starts too and while it runs); then the Push Message's **bubble** (section 8).
+- **Top right**: About, **Scaletta** (the timers as a table, section 5) and **Styles** (the editor, section 7).
+- **The timer list**: red dot on the timer on air, orange on the one ready. A timer that has run has a green triangle while running and two orange bars when paused. On the right, its time in its colour. Drag to reorder; double click opens its row in the Scaletta; right click to edit it, open it in the Scaletta, duplicate, move or delete it, or add a new timer.
+- **The TAKE row**, the last one, is only for putting on air, and is the same in every YearNorth plugin:
+  - the **TAKE transition** (section 9);
+  - **TAKE** (also ⌘+Return on a Mac, Ctrl+Return on Windows) puts the selected timer on air and starts it; it is greyed when the selected timer is already on air as it is;
+  - **Start / Pause** (a triangle or two bars), right of TAKE: starts or stops the time of the timer **on air**, as Continue in QuickOverlay acts on what is on air; with nothing on air, the selected timer;
+  - **Clear** (the cross) takes it off air;
+  - under it, a thin red bar follows the transition under way.
 
 **Ready and on air.** Selecting another timer does not change the source: you prepare it while the one on air goes on, and put it on air with TAKE. The timer taken off air keeps counting until you pause it.
 
 **TAKE on the timer on air.** If you change the style of the timer on air, TAKE puts it on air again in the new style, with a transition and without restarting it.
 
-## 5. Timers
+## 5. Timers and the Scaletta
 
-New timer (**+**) or Edit: a window with the timer's settings.
+**The Scaletta** (list icon in the panel) is the table of the event's timers, one row per talk, as QuickOverlay's Scaletta. It stays above OBS and can stay open during the show.
+
+- Drag the **number** to reorder the rows.
+- The **box** selects the row; the one in the column's title selects every row, or none. A value given to a selected row (kind, style, duration, thresholds, boxes, format) goes to every selected row; the name stays each row's own.
+- Cells are edited in place: double click and type. A duration is typed as 5 (minutes), 5:30 or 1:05:00; an end time as 14:30. A value that is not valid is refused and the cell goes back to what it was.
+- Cells the timer's kind does not use are greyed.
+- At the top: **new timer** after the chosen row, with its style, and **delete** the selected rows (with a confirmation; at least one timer stays). Right click for new, duplicate, move and delete.
+
+Changes apply at once, to the timer on air too.
+
+The same settings are also in a window, with a right click on a timer in the panel → **Edit…**:
 
 - **Name**: shown by the source if the style shows the name.
 - **Kind**:
@@ -97,23 +107,28 @@ Positions are in pixels of a 1920 × 1080 style and are scaled to the OBS canvas
 
 Every change applies at once, on air too.
 
-## 8. The message to the speaker
+## 8. Push Message: the message to the speaker
 
-At the bottom of the panel type the message and press **Return** or **Show**: it fades in where the style of the timer on air puts the message. The button turns red, **Hide**, and a click takes the message away. An empty message is not shown.
+The **bubble** at the top of the panel opens a small window with the message box and the **eye** (OBS's own, as for a source's visibility). Type and press **Return** or the eye: the message fades in where the style of the timer on air puts it. The window closes with Esc or a click elsewhere; the bubble stays red while the message is on air, and its tooltip shows the text. To take it away open the bubble again and press the eye, or use the hotkey. An empty message is not shown.
 
 There is one message for all timers, and it stays when the timer on air changes.
 
 ## 9. Transitions, FlyingLayers and EasyMatrix
 
-The transition of TAKE and Clear is a private copy of the one **chosen in OBS's transitions** (Fade, Cut, FlyingLayers…), with its settings and its **duration**. If you choose another transition in OBS or change its settings, TimeManager follows. If a transition cannot be copied, it uses a Fade.
+The transition of TAKE and Clear is chosen in the list left of TAKE, as in QuickOverlay and EasyMatrix:
+
+- **Follow Program** (the default): the Program's, the one chosen in OBS's transitions; if you choose another one in OBS, TimeManager follows;
+- or one of **OBS's transitions** (Fade, Cut, FlyingLayers…), for TimeManager only: the Program keeps its own. For example the scene with a cut and the timer with a fade.
+
+Only the kind is chosen: the **duration** is always OBS's. TimeManager uses a private copy of the transition, with its settings, and follows them if you change them. If you rename it in OBS the choice stays; if you delete it, TimeManager goes back to the Program's until you create it again. The choice is saved with the scene collection. If a transition cannot be copied, it uses a Fade.
 
 With **FlyingLayers**, between two timers with the **same style** the message and the clock stay still, while name and time leave and enter with FlyingLayers's effects. Between different styles every element leaves and enters.
 
-With **EasyMatrix** the timer goes only to the outputs whose scene contains the TimeManager source: for example the speaker's monitor, but not the LED wall.
+With **EasyMatrix** the timer goes only to the outputs whose scene contains the TimeManager source: for example the speaker's monitor, but not the LED wall. TimeManager also offers EasyMatrix an interface to include a timer in its presets and put it on air with the outputs' TAKE ([INTEGRATION.md](INTEGRATION.md)); until EasyMatrix uses it, TimeManager works on its own.
 
 ## 10. Hotkeys
 
-In **Settings → Hotkeys** you find "TimeManager: TAKE", "Clear", "start or pause", "back to the start", "+1 minute", "-1 minute", "next timer", "previous timer" and "show or hide the message". All but TAKE and Clear act on the selected timer. They are saved with the scene collection; a Stream Deck uses them through OBS's hotkeys.
+In **Settings → Hotkeys** you find "TimeManager: TAKE", "Clear", "start or pause", "back to the start", "+1 minute", "-1 minute", "next timer", "previous timer" and "show or hide the message". "Start or pause" acts on the timer on air, as the button beside TAKE; the others, but TAKE and Clear, on the selected timer. They are saved with the scene collection; a Stream Deck uses them through OBS's hotkeys.
 
 ## 11. Where the data is
 
@@ -130,7 +145,7 @@ Close OBS and delete `time-manager.plugin` (macOS) or the `time-manager` folder 
 - One timer on air at a time.
 - Between two different styles the elements do not fly from one position to the other: they leave and enter.
 - No obs-websocket commands and no phone control: use the panel and the hotkeys.
-- No link with EasyMatrix (a preset starting a timer) or MultiMonitor.
+- The interface for EasyMatrix's presets is there, but EasyMatrix does not use it yet: timers in presets will come with an EasyMatrix update. No link with MultiMonitor.
 - Durations go up to 23:59:59; "Until a time of day" uses the time of day only, not the date.
 - Texts are drawn by TimeManager with the fonts installed on the system: the same font may look slightly different on macOS and Windows.
 

@@ -6,10 +6,11 @@
 // The channel is three private scenes (A, B and an empty one) and a private transition. TAKE builds
 // the free scene (element-scene.hpp) for the timer on air in its style and starts the transition to
 // it; Clear starts it to the empty scene. The transition is, as in EasyMatrix and QuickOverlay, a
-// private copy of the one chosen in OBS, settings included, followed when the choice or its
-// settings change (a Fade when it cannot be copied), with OBS's duration read at every TAKE. With
-// FlyingLayers the message and the clock, the same source in A and B, stay still, and the rest
-// enters and leaves with its effects.
+// private copy of one of the user's own, settings included, followed when its settings change: the
+// one chosen in TimeManager's panel by name, or the Program's (chosen in OBS) with Follow Program
+// or when the chosen one is gone. A Fade when it cannot be copied. OBS's duration, read at every
+// TAKE. With FlyingLayers the message and the clock, the same source in A and B, stay still, and
+// the rest enters and leaves with its effects.
 #pragma once
 
 #include "obs/element-scene.hpp"
@@ -39,9 +40,15 @@ public:
 	void reset();
 	// OBS is closing: every scene, source and the transition released, before libobs goes.
 	void shutdown();
-	// OBS's chosen transition changed (or the list, or the collection): the channel takes it, at
-	// once or at the end of the transition running.
+	// The panel's transition changed, or OBS's chosen one, or the list, or the collection: the
+	// channel takes it, at once or at the end of the transition running. Nothing to do when it is
+	// still the same transition.
 	void followTransition();
+	// How far the transition running is, 0 to 1; -1 when none runs. For the panel's bar.
+	float progress() const;
+
+Q_SIGNALS:
+	void transitionStarted();
 
 private:
 	struct Slot {
@@ -50,10 +57,15 @@ private:
 	};
 
 	bool ensure();
+	// The user's transition the channel should copy now: the panel's by name, else the Program's.
+	// A new reference, or null.
+	obs_source_t *wantedOrigin() const;
 	obs_source_t *makeTransition();
 	void unwatchOrigin();
 	void mirrorOrigin();
 	static void originUpdated(void *data, calldata_t *call);
+	// The panel's transition renamed in OBS: it stays the chosen one, under its new name.
+	static void originRenamed(void *data, calldata_t *call);
 	void transitionTo(obs_source_t *destination, bool cut);
 	void finishTransition();
 	void settle();

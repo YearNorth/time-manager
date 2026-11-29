@@ -44,6 +44,15 @@ int main()
 	      "format: hours always");
 	check(formatDuration(-12000, TimeFormat::Auto, false) == QStringLiteral("-00:12"), "format: over time");
 	check(formatDuration(-400, TimeFormat::Auto, false) == QStringLiteral("00:00"), "format: never -00:00");
+	check(parseDuration(QStringLiteral("5")) == 300000 && parseDuration(QStringLiteral("5:30")) == 330000 &&
+		      parseDuration(QStringLiteral("1:05:00")) == 3900000 && parseDuration(QStringLiteral(" 90:00 ")) == 5400000,
+	      "parse: minutes, mm:ss, h:mm:ss, minutes past 59");
+	check(parseDuration(QStringLiteral("5:75")) < 0 && parseDuration(QStringLiteral("abc")) < 0 &&
+		      parseDuration(QStringLiteral("24:00:00")) < 0 && parseDuration(QString()) < 0,
+	      "parse: bad seconds, text, beyond 23:59:59, empty");
+	check(parseTimeOfDay(QStringLiteral("14:30")) == QTime(14, 30) &&
+		      parseTimeOfDay(QStringLiteral("9:05:10")) == QTime(9, 5, 10) && !parseTimeOfDay(QStringLiteral("25:00")).isValid(),
+	      "parse: time of day");
 
 	{
 		Timer t = countdown(300000);

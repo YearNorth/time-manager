@@ -56,18 +56,11 @@ QScrollBar::handle:horizontal { background: #3f424e; border-radius: 4px; min-wid
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 QPushButton[iconOnly="true"] { padding: 0; min-width: 24px; max-width: 24px; min-height: 24px; max-height: 24px; }
-#start { font-weight: 700; min-width: 72px; }
-#start:enabled { background: #2d2f37; border-color: #2fae3c; color: #e9eaf0; }
-#start:enabled:hover { background: #383b45; }
-#start[running="true"] { border-color: #e8930f; }
 #take { font-weight: 700; }
 #take:enabled { background: #e0393a; border-color: #e0393a; color: white; }
 #take:enabled:hover { background: #ef4a4b; }
-#showMessage:checked { background: #e0393a; border-color: #e0393a; color: white; font-weight: 700; }
-#bigTime { font-size: 30px; font-weight: 700; }
-#bigTime[phase="warning"] { color: #ffb020; }
-#bigTime[phase="danger"], #bigTime[phase="overtime"] { color: #e0393a; }
-#timerName { color: #a0a3b4; }
+#showMessage:checked { background: #e0393a; border-color: #e0393a; }
+#showMessage:checked:hover { background: #ef4a4b; }
 #sectionTitle { font-weight: 600; }
 QTabWidget::pane { border: 1px solid #3f424e; border-radius: 4px; top: -1px; }
 QTabBar::tab { background: transparent; color: #a0a3b4; border: 1px solid #3f424e; padding: 4px 12px; min-height: 18px; }
@@ -88,15 +81,29 @@ namespace icon {
 // EasyMatrix's information sign, plus and trash.
 const char *info = LINE(R"(<circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4.2"/><circle cx="8" cy="4.9" r=".45"/>)");
 const char *plus = LINE(R"(<path d="M8 3v10M3 8h10"/>)");
+// A speech bubble: the Push Message.
+const char *message = LINE(
+	R"(<path d="M2.5 3.2h11a.8.8 0 0 1 .8.8v6.4a.8.8 0 0 1-.8.8H7.6L4.6 13.6v-2.4H2.5a.8.8 0 0 1-.8-.8V4a.8.8 0 0 1 .8-.8z"/>)");
 const char *minus = LINE(R"(<path d="M3 8h10"/>)");
 const char *clear = LINE(R"(<path d="M4 4l8 8M12 4l-8 8"/>)");
+// Three rows with bullets: the Scaletta, as in QuickOverlay.
+const char *lists = LINE(
+	R"(<path d="M6 4h8M6 8h8M6 12h8"/><circle cx="2.8" cy="4" r=".6"/><circle cx="2.8" cy="8" r=".6"/><circle cx="2.8" cy="12" r=".6"/>)");
+// A table with a row marked, and a plus or a minus: rows of the Scaletta.
+const char *rowAdd =
+	LINE(R"(<rect x="1.8" y="2.8" width="9" height="10.4" rx="1"/><path d="M1.8 8h9M13.2 6v4M11.2 8h4"/>)");
+const char *rowRemove = LINE(R"(<rect x="1.8" y="2.8" width="9" height="10.4" rx="1"/><path d="M1.8 8h9M11.2 8h4"/>)");
 const char *editor = LINE(R"(<path d="M8 2.2l6 3.1-6 3.1-6-3.1z"/><path d="M2 8.2l6 3.1 6-3.1M2 11l6 3.1 6-3.1"/>)");
-// A pencil: edit the timer.
-const char *edit = LINE(R"(<path d="M10.6 2.6l2.8 2.8-7.9 7.9H2.7v-2.8z"/><path d="M9.2 4l2.8 2.8"/>)");
 const char *trash =
 	LINE(R"(<path d="M2.5 4.2h11M6.2 4.2V2.6h3.6v1.6M3.8 4.2l.7 9.2h7l.7-9.2M6.6 6.8v4.2M9.4 6.8v4.2"/>)");
 // A circular arrow back to the start: reset.
 const char *reset = LINE(R"(<path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M4.2 1.8v2.8H7"/>)");
+// A triangle and two bars, filled like the eye: start and pause.
+const char *play = R"(<path fill="COLOR" d="M4.5 2.6v10.8a.6.6 0 0 0 .92.5l8.3-5.4a.6.6 0 0 0 0-1L5.42 2.1a.6.6 0 0 0-.92.5z"/>)";
+const char *pause = R"(<rect fill="COLOR" x="3.6" y="2.5" width="3" height="11" rx=".6"/><rect fill="COLOR" x="9.4" y="2.5" width="3" height="11" rx=".6"/>)";
+// The shape of OBS's visible.svg: an almond with an open centre and the pupil.
+const char *eye =
+	R"(<path fill="COLOR" fill-rule="evenodd" d="M8 2a8 8 0 0 0-7.74 6.01A8 8 0 0 0 8 14a8 8 0 0 0 7.74-6.01A8 8 0 0 0 8 2zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/><circle fill="COLOR" cx="8" cy="8" r="2"/>)";
 #undef LINE
 } // namespace icon
 
@@ -124,6 +131,18 @@ QIcon lineIcon(const char *body)
 		return result;
 	result.addPixmap(normal, QIcon::Normal);
 	result.addPixmap(svgPixmap(body, faint), QIcon::Disabled);
+	return result;
+}
+
+QIcon toggleIcon(const char *body)
+{
+	QIcon result;
+	const auto off = svgPixmap(body, muted);
+	if (off.isNull())
+		return result;
+	result.addPixmap(off, QIcon::Normal, QIcon::Off);
+	result.addPixmap(svgPixmap(body, Qt::white), QIcon::Normal, QIcon::On);
+	result.addPixmap(svgPixmap(body, faint), QIcon::Disabled, QIcon::Off);
 	return result;
 }
 

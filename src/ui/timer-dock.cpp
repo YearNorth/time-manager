@@ -2,13 +2,18 @@
 // Copyright (C) 2026 YearNorth
 #include "ui/timer-dock.hpp"
 #include "controller/timer-controller.hpp"
+#include "obs/channel-renderer.hpp"
 #include "ui/look.hpp"
 #include "ui/style-editor.hpp"
 #include "ui/timer-dialog.hpp"
+#include "ui/timer-table.hpp"
 
+#include <obs-frontend-api.h>
 #include <obs-module.h>
 
 #include <QApplication>
+#include <QComboBox>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
@@ -45,25 +50,32 @@ QColor phaseColor(Phase phase)
 	return look::text;
 }
 
-const char *phaseName(Phase phase)
-{
-	switch (phase) {
-	case Phase::Warning:
-		return "warning";
-	case Phase::Danger:
-		return "danger";
-	case Phase::Overtime:
-		return "overtime";
-	case Phase::Normal:
-		break;
-	}
-	return "normal";
-}
-
 // TAKE from the keyboard, as in EasyMatrix and QuickOverlay: Ctrl+Return (⌘ on the Mac).
 QKeySequence takeKeys()
 {
 	return QKeySequence(Qt::CTRL | Qt::Key_Return);
+}
+
+// OBS's transitions by name, in OBS's order.
+QStringList obsTransitions()
+{
+	QStringList names;
+	obs_frontend_source_list list = {};
+	obs_frontend_get_transitions(&list);
+	for (size_t i = 0; i < list.sources.num; ++i)
+		names.append(QString::fromUtf8(obs_source_get_name(list.sources.array[i])));
+	obs_frontend_source_list_free(&list);
+	return names;
+}
+
+QString obsCurrentTransition()
+{
+	QString name;
+	if (obs_source_t *t = obs_frontend_get_current_transition()) {
+		name = QString::fromUtf8(obs_source_get_name(t));
+		obs_source_release(t);
+	}
+	return name;
 }
 
 // One row per timer: a dot (red on air, orange ready), the name, a play or pause mark once it has
@@ -78,18 +90,23 @@ public:
 
 	void paint(QPainter *p, const QStyleOptionViewItem &option, const QModelIndex &index) const override
 	{
-		// The row's background and selection only: the base delegate would draw the name too, so the
-		// text is cleared after the option is filled from the model.
-		QStyleOptionViewItem base = option;
-		initStyleOption(&base, index);
-		base.text.clear();
-		const QWidget *view = option.widget;
-		(view ? view->style() : QApplication::style())->drawControl(QStyle::CE_ItemViewItem, &base, p, view);
+		// The suite's list row, the same in every panel: 28 px; the selected row with the panel's
+		// raised background and a 1 px accent border, whether the list has the focus or not (macOS's
+		// own focus ring changes colour with the focus); a 6 px state dot 10 px from the edge; the
+		// text 24 px from the edge.
+		p->save();
+		p->setRenderHint(QPainter::Antialiasing);
+		if (option.state & QStyle::State_Selected) {
+			p->setPen(QPen(look::accent, 1));
+			p->setBrush(look::surfaceHigh);
+			p->drawRoundedRect(QRectF(option.rect).adjusted(1.5, 1.5, -1.5, -1.5), 4, 4);
+		}
+		p->restore();
 		const Timer *t = controller_ ? controller_->project().find(index.data(Qt::UserRole).toString()) : nullptr;
 		if (!t)
 			return;
 		const Now now = controller_->now();
-		const QRect area = option.rect.adjusted(8, 0, -8, 0);
+		const QRect area = option.rect.adjusted(10, 0, -10, 0);
 		p->save();
 		p->setRenderHint(QPainter::Antialiasing);
 		const auto &project = controller_->project();
@@ -98,7 +115,7 @@ public:
 		if (onAir || ready) {
 			p->setPen(Qt::NoPen);
 			p->setBrush(onAir ? look::onAir : look::pending);
-			p->drawEllipse(QRectF(area.left(), area.center().y() - 3, 6, 6));
+			p->drawEllipse(QRectF(area.left(), option.rect.center().y() - 2.5, 6, 6));
 		}
 		QFont timeFont = option.font;
 		timeFont.setBold(true);
@@ -122,7 +139,7 @@ public:
 		}
 		p->setPen(look::text);
 		p->setFont(option.font);
-		const QRect nameRect = area.adjusted(14, 0, -timeWidth - 12 - markWidth, 0);
+		const QRect nameRect = area.adjusted(14, 0, -timeWidth - 12 - markWidth, 0); // Text at 24 px.
 		p->drawText(nameRect, Qt::AlignVCenter | Qt::AlignLeft,
 			    QFontMetrics(option.font).elidedText(t->name, Qt::ElideRight, nameRect.width()));
 		p->setFont(timeFont);
@@ -134,7 +151,7 @@ public:
 	QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override
 	{
 		QSize size = QStyledItemDelegate::sizeHint(option, index);
-		size.setHeight(qMax(size.height(), 28));
+		size.setHeight(28);
 		return size;
 	}
 
@@ -142,6 +159,35 @@ private:
 	QPointer<TimerController> controller_;
 };
 } // namespace
+
+// The transition under way, red on the panel's track, as in QuickOverlay. Drawn here: macOS draws
+// a QProgressBar natively, in the system's accent colour, whatever the style sheet says.
+class TakeBar : public QWidget {
+public:
+	using QWidget::QWidget;
+	void setValue(float value)
+	{
+		if (value == value_)
+			return;
+		value_ = value;
+		update();
+	}
+
+protected:
+	void paintEvent(QPaintEvent *) override
+	{
+		QPainter p(this);
+		p.setRenderHint(QPainter::Antialiasing);
+		p.setPen(Qt::NoPen);
+		p.setBrush(look::surfaceHigh);
+		p.drawRoundedRect(QRectF(rect()), 1, 1);
+		p.setBrush(look::onAir);
+		p.drawRoundedRect(QRectF(0, 0, width() * value_, height()), 1, 1);
+	}
+
+private:
+	float value_ = 0.0f;
+};
 
 TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(parent), controller_(controller)
 {
@@ -153,23 +199,30 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	column->setContentsMargins(8, 6, 8, 8);
 	column->setSpacing(6);
 
-	// The panel's own commands, on the right as in QuickOverlay: information, new, edit, remove.
+	// The header, as QuickOverlay's: on the left what prepares the selected timer (back to the
+	// start, a minute less, a minute more), on the right the panel's own commands: information,
+	// the Scaletta (the timers as a table), the style editor. Timers are added, edited and removed
+	// in the Scaletta or with a right click on the list.
 	auto *header = new QHBoxLayout;
 	header->setSpacing(6);
-	auto *title = new QLabel(text("Dock.Timers"), this);
-	title->setObjectName("sectionTitle");
+	reset_ = look::iconButton(look::icon::reset, text("Dock.Reset.Tip"), QStringLiteral("R"));
+	minus_ = look::iconButton(look::icon::minus, text("Dock.Minus.Tip"), QStringLiteral("-"));
+	plus_ = look::iconButton(look::icon::plus, text("Dock.Plus.Tip"), QStringLiteral("+"));
 	auto *about = look::iconButton(look::icon::info, text("Dock.About.Tip"), QStringLiteral("i"));
-	auto *add = look::iconButton(look::icon::plus, text("Dock.Add.Tip"), QStringLiteral("+"));
-	edit_ = look::iconButton(look::icon::edit, text("Dock.Edit.Tip"), QStringLiteral("E"));
-	remove_ = look::iconButton(look::icon::trash, text("Dock.Remove.Tip"), QStringLiteral("X"));
+	auto *table = look::iconButton(look::icon::lists, text("Dock.Table.Tip"), QStringLiteral("L"));
 	auto *styles = look::iconButton(look::icon::editor, text("Dock.Editor.Tip"), QStringLiteral("S"));
-	header->addWidget(title);
+	// The Push Message's bubble, red while the message is on air.
+	messageButton_ = look::iconButton(look::icon::message, text("Dock.Message.Button.Tip"), QStringLiteral("M"));
+	messageButton_->setObjectName("showMessage");
+	messageButton_->setCheckable(true);
+	header->addWidget(reset_);
+	header->addWidget(minus_);
+	header->addWidget(plus_);
+	header->addWidget(messageButton_);
 	header->addStretch(1);
 	header->addWidget(about);
+	header->addWidget(table);
 	header->addWidget(styles);
-	header->addWidget(add);
-	header->addWidget(edit_);
-	header->addWidget(remove_);
 	column->addLayout(header);
 
 	list_ = new QListWidget(this);
@@ -181,77 +234,106 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	list_->setToolTip(text("Dock.List.Tip"));
 	column->addWidget(list_, 1);
 
-	// The selected timer, large: what the operator watches.
-	name_ = new QLabel(this);
-	name_->setObjectName("timerName");
-	name_->setAlignment(Qt::AlignCenter);
-	time_ = new QLabel(this);
-	time_->setObjectName("bigTime");
-	time_->setAlignment(Qt::AlignCenter);
-	column->addWidget(name_);
-	column->addWidget(time_);
 
-	auto *commands = new QHBoxLayout;
-	commands->setSpacing(6);
-	reset_ = look::iconButton(look::icon::reset, text("Dock.Reset.Tip"), QStringLiteral("R"));
-	minus_ = look::iconButton(look::icon::minus, text("Dock.Minus.Tip"), QStringLiteral("-"));
-	plus_ = look::iconButton(look::icon::plus, text("Dock.Plus.Tip"), QStringLiteral("+"));
-	start_ = new QPushButton(text("Dock.Start"), this);
-	start_->setObjectName("start");
-	start_->setToolTip(text("Dock.Start.Tip"));
-	commands->addWidget(reset_);
-	commands->addWidget(minus_);
-	commands->addWidget(plus_);
-	commands->addWidget(start_, 1);
-	column->addLayout(commands);
+	// The Push Message, out of the way: a small window opened by the bubble in the header, with
+	// the text and OBS's eye (grey while hidden, white on red while on air). It closes with a
+	// click elsewhere; the bubble stays red while the message is on air.
+	messagePopup_ = new QFrame(this, Qt::Popup);
+	messagePopup_->setObjectName("messagePopup");
+	messagePopup_->setStyleSheet(look::styleSheet() +
+				     QStringLiteral("#messagePopup { background: #23242b; border: 1px solid #3f424e; border-radius: 6px; }"));
+	auto *popupColumn = new QVBoxLayout(messagePopup_);
+	popupColumn->setContentsMargins(8, 6, 8, 8);
+	popupColumn->setSpacing(6);
+	auto *messageTitle = new QLabel(text("Dock.Message"), messagePopup_);
+	messageTitle->setObjectName("sectionTitle");
+	popupColumn->addWidget(messageTitle);
+	auto *messageRow = new QHBoxLayout;
+	messageRow->setSpacing(6);
+	message_ = new QLineEdit(messagePopup_);
+	message_->setPlaceholderText(text("Dock.Message.Placeholder"));
+	message_->setClearButtonEnabled(true);
+	message_->setMinimumWidth(240);
+	showMessage_ = look::iconButton(look::icon::eye, text("Dock.Message.Show.Tip"), QStringLiteral("o"));
+	showMessage_->setParent(messagePopup_);
+	showMessage_->setIcon(look::toggleIcon(look::icon::eye));
+	showMessage_->setObjectName("showMessage");
+	showMessage_->setCheckable(true);
+	messageRow->addWidget(message_, 1);
+	messageRow->addWidget(showMessage_);
+	popupColumn->addLayout(messageRow);
+	connect(messageButton_, &QPushButton::clicked, this, [this] {
+		// Under the bubble, inside the screen.
+		messagePopup_->adjustSize();
+		QPoint at = messageButton_->mapToGlobal(QPoint(0, messageButton_->height() + 4));
+		messagePopup_->move(at);
+		messagePopup_->show();
+		message_->setFocus();
+		message_->selectAll();
+		refresh();
+	});
 
-	// On air: TAKE, and Clear at the edge, away from it, as in QuickOverlay.
+	// The suite's TAKE row, last and only for putting on air: the TAKE's transition (Follow
+	// Program or one of OBS's), which takes the room left, TAKE, and Clear last at the edge, apart.
+	// A thin bar under it follows the transition.
+	column->addSpacing(4);
 	auto *air = new QHBoxLayout;
 	air->setSpacing(6);
+	transition_ = new QComboBox(this);
+	transition_->setObjectName("transition");
+	transition_->setAccessibleName(text("Dock.Transition.Name"));
+	transition_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+	transition_->setMinimumContentsLength(3);
+	connect(transition_, &QComboBox::activated, this, [this](int index) {
+		if (controller_)
+			controller_->setTransition(transition_->itemData(index).toString());
+	});
 	take_ = new QPushButton(text("Dock.Take"), this);
 	take_->setObjectName("take");
 	take_->setToolTip(text("Dock.Take.Tip").arg(takeKeys().toString(QKeySequence::NativeText)));
+	take_->setMinimumSize(72, 26); // The suite's TAKE: never narrower, never the whole row.
 	clear_ = look::iconButton(look::icon::clear, text("Dock.Clear.Tip"), QStringLiteral("X"));
-	air->addWidget(take_, 1);
+	// Right of TAKE, as Continue in QuickOverlay: what acts on what is on air, here its time.
+	start_ = look::iconButton(look::icon::play, text("Dock.Start.Tip"), QStringLiteral(">"));
+	start_->setObjectName("start");
+	// One gap, the same between all four.
+	air->addWidget(transition_, 1);
+	air->addWidget(take_);
+	air->addWidget(start_);
 	air->addWidget(clear_);
-	column->addLayout(air);
-
-	// The message to the speaker: written here, on screen only after Show (or Return).
-	auto *messageTitle = new QLabel(text("Dock.Message"), this);
-	messageTitle->setObjectName("sectionTitle");
-	column->addSpacing(4);
-	column->addWidget(messageTitle);
-	auto *messageRow = new QHBoxLayout;
-	messageRow->setSpacing(6);
-	message_ = new QLineEdit(this);
-	message_->setPlaceholderText(text("Dock.Message.Placeholder"));
-	message_->setClearButtonEnabled(true);
-	showMessage_ = new QPushButton(text("Dock.Message.Show"), this);
-	showMessage_->setObjectName("showMessage");
-	showMessage_->setCheckable(true);
-	showMessage_->setToolTip(text("Dock.Message.Show.Tip"));
-	messageRow->addWidget(message_, 1);
-	messageRow->addWidget(showMessage_);
-	column->addLayout(messageRow);
+	auto *airColumn = new QVBoxLayout;
+	airColumn->setContentsMargins(0, 0, 0, 0);
+	airColumn->setSpacing(3);
+	airColumn->addLayout(air);
+	progress_ = new TakeBar(this);
+	progress_->setFixedHeight(3);
+	// Its room is kept when hidden, so the panel does not jump at every TAKE.
+	auto policy = progress_->sizePolicy();
+	policy.setRetainSizeWhenHidden(true);
+	progress_->setSizePolicy(policy);
+	progress_->hide();
+	airColumn->addWidget(progress_);
+	column->addLayout(airColumn);
+	progressTimer_ = new QTimer(this);
+	progressTimer_->setInterval(30);
+	connect(progressTimer_, &QTimer::timeout, this, [this] {
+		const float progress = renderer_ ? renderer_->progress() : -1.0f;
+		progress_->setVisible(progress >= 0.0f);
+		progress_->setValue(qMax(0.0f, progress));
+		if (progress < 0.0f)
+			progressTimer_->stop();
+	});
 
 	auto *shortcut = new QShortcut(takeKeys(), this);
 	shortcut->setContext(Qt::WidgetWithChildrenShortcut);
 
-	connect(add, &QPushButton::clicked, this, &TimerDock::addTimer);
+	connect(table, &QPushButton::clicked, this, [this] { showTable(); });
 	connect(styles, &QPushButton::clicked, this, &TimerDock::showEditor);
 	connect(about, &QPushButton::clicked, this, &TimerDock::showAbout);
-	connect(edit_, &QPushButton::clicked, this, [this] {
-		if (controller_)
-			editTimer(controller_->project().selectedId);
-	});
-	connect(remove_, &QPushButton::clicked, this, [this] {
-		if (controller_)
-			removeTimer(controller_->project().selectedId);
-	});
 	connect(reset_, &QPushButton::clicked, controller, &TimerController::resetSelected);
 	connect(minus_, &QPushButton::clicked, controller, &TimerController::removeMinuteSelected);
 	connect(plus_, &QPushButton::clicked, controller, &TimerController::addMinuteSelected);
-	connect(start_, &QPushButton::clicked, controller, &TimerController::toggleSelected);
+	connect(start_, &QPushButton::clicked, controller, &TimerController::toggleOnAir);
 	connect(take_, &QPushButton::clicked, controller, &TimerController::take);
 	connect(clear_, &QPushButton::clicked, controller, &TimerController::clear);
 	connect(shortcut, &QShortcut::activated, controller, &TimerController::take);
@@ -259,8 +341,11 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 		if (controller_ && row >= 0 && row < controller_->project().timers.size())
 			controller_->select(controller_->project().timers[row].id);
 	});
-	connect(list_, &QListWidget::itemDoubleClicked, this,
-		[this](QListWidgetItem *row) { editTimer(row->data(Qt::UserRole).toString()); });
+	// A double click shows the timer's row in the Scaletta, as in QuickOverlay.
+	connect(list_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem *row) {
+		if (auto *table = showTable())
+			table->focusTimer(row->data(Qt::UserRole).toString());
+	});
 	connect(list_, &QWidget::customContextMenuRequested, this, &TimerDock::showMenu);
 	// A drop moves the row in the list; the controller moves the timer, and the list follows it.
 	connect(list_->model(), &QAbstractItemModel::rowsMoved, this,
@@ -290,6 +375,7 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 		refresh();
 	});
 	connect(controller, &TimerController::stateChanged, this, &TimerDock::refresh);
+	connect(controller, &TimerController::transitionChosen, this, &TimerDock::refreshTransition);
 
 	// The times move on their own: repainted ten times a second, so a second never shows late.
 	auto *clock = new QTimer(this);
@@ -297,6 +383,7 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	connect(clock, &QTimer::timeout, this, &TimerDock::tick);
 	clock->start();
 	refresh();
+	refreshTransition();
 }
 
 void TimerDock::rebuildList()
@@ -326,22 +413,34 @@ void TimerDock::refresh()
 		const QSignalBlocker block(list_);
 		list_->setCurrentRow(project.indexOf(project.selectedId));
 	}
-	remove_->setEnabled(project.timers.size() > 1);
 	const Timer *t = controller_->selected();
-	edit_->setEnabled(t);
 	const bool controllable = t && t->controllable();
 	reset_->setEnabled(controllable && t->started());
 	minus_->setEnabled(controllable);
 	plus_->setEnabled(controllable);
-	start_->setEnabled(controllable);
-	start_->setText(text(controllable && t->running ? "Dock.Pause" : "Dock.Start"));
-	look::setStyleProperty(start_, "running", controllable && t->running ? "true" : "false");
+	// Start and pause: the timer on air, or the selected one when nothing is on air.
+	const Timer *run = project.find(controller_->runTargetId());
+	const bool runnable = run && run->controllable();
+	start_->setEnabled(runnable);
+	start_->setIcon(look::lineIcon(runnable && run->running ? look::icon::pause : look::icon::play));
+	const QString runTip = text(runnable && run->running ? "Dock.Pause.Tip" : "Dock.Start.Tip").arg(run ? run->name : QString());
+	start_->setToolTip(runTip);
+	start_->setAccessibleName(runTip);
 	take_->setEnabled(controller_->canTake());
 	clear_->setEnabled(!project.onAirId.isEmpty());
 
 	const auto &message = project.message;
 	showMessage_->setChecked(message.visible);
-	showMessage_->setText(text(message.visible ? "Dock.Message.Hide" : "Dock.Message.Show"));
+	{
+		// Checked shows it red; a click only opens the small window.
+		const QSignalBlocker block(messageButton_);
+		messageButton_->setChecked(message.visible);
+		messageButton_->setToolTip(message.visible ? text("Dock.Message.OnAir.Tip").arg(message.text)
+							   : text("Dock.Message.Button.Tip"));
+	}
+	const QString tip = text(message.visible ? "Dock.Message.Hide.Tip" : "Dock.Message.Show.Tip");
+	showMessage_->setToolTip(tip);
+	showMessage_->setAccessibleName(tip);
 	if (!message_->hasFocus() && message_->text() != message.text)
 		message_->setText(message.text);
 	tick();
@@ -353,15 +452,8 @@ void TimerDock::tick()
 		return;
 	list_->viewport()->update();
 	const Timer *t = controller_->selected();
-	if (!t) {
-		name_->clear();
-		time_->clear();
+	if (!t)
 		return;
-	}
-	const Now now = controller_->now();
-	name_->setText(t->name);
-	time_->setText(t->display(now));
-	look::setStyleProperty(time_, "phase", QString::fromLatin1(phaseName(t->phase(now))));
 	// Reset becomes available as soon as a timer has run, even without a click.
 	reset_->setEnabled(t->controllable() && t->started());
 }
@@ -388,6 +480,10 @@ void TimerDock::showMenu(const QPoint &at)
 			[c = controller_, index] { c->moveTimer(index, index + 1); });
 	}
 	connect(menu.addAction(text("Menu.New")), &QAction::triggered, this, &TimerDock::addTimer);
+	connect(menu.addAction(text("Menu.Table")), &QAction::triggered, this, [this, id] {
+		if (auto *table = showTable())
+			table->focusTimer(id);
+	});
 	if (!id.isEmpty()) {
 		menu.addSeparator();
 		auto *remove = menu.addAction(text("Menu.Remove"));
@@ -466,9 +562,56 @@ void TimerDock::showEditor()
 	editor_->show();
 }
 
+void TimerDock::setRenderer(ChannelRenderer *renderer)
+{
+	renderer_ = renderer;
+	if (renderer)
+		connect(renderer, &ChannelRenderer::transitionStarted, progressTimer_, [this] { progressTimer_->start(); });
+}
+
+void TimerDock::refreshTransition()
+{
+	if (!controller_)
+		return;
+	const QString own = controller_->transition();
+	const QStringList names = obsTransitions();
+	const QString current = obsCurrentTransition();
+	// Its own one, while OBS has it; otherwise Follow Program, as the renderer does.
+	const bool hasOwn = !own.isEmpty() && names.contains(own);
+	const QSignalBlocker block(transition_);
+	transition_->clear();
+	transition_->addItem(text("Dock.Transition.Follow"), QString());
+	transition_->setItemData(0, text("Dock.Transition.Follow.Tip").arg(current), Qt::ToolTipRole);
+	for (const auto &name : names)
+		transition_->addItem(name, name);
+	transition_->setCurrentIndex(hasOwn ? transition_->findData(own) : 0);
+	transition_->setToolTip(hasOwn ? text("Dock.Transition.Own.Tip").arg(own)
+				       : text("Dock.Transition.Follow.Tip").arg(current));
+}
+
+TimerTable *TimerDock::showTable()
+{
+	if (!controller_)
+		return nullptr;
+	if (!table_) {
+		// A utility window: it stays above OBS while the operator works in the panel.
+		auto *dialog = new TimerTable(controller_, window());
+		dialog->setWindowFlags(Qt::Tool | Qt::WindowTitleHint | Qt::WindowSystemMenuHint |
+				       Qt::WindowMinMaxButtonsHint | Qt::WindowCloseButtonHint);
+		dialog->setAttribute(Qt::WA_DeleteOnClose);
+		table_ = dialog;
+	}
+	table_->show();
+	table_->raise();
+	table_->activateWindow();
+	return table_;
+}
+
 void TimerDock::shutdown()
 {
+	progressTimer_->stop();
 	delete editor_.data();
+	delete table_.data();
 }
 
 void TimerDock::showAbout()
