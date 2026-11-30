@@ -280,8 +280,8 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 
 	// The suite's TAKE row, last and only for putting on air: the TAKE's transition (Follow
 	// Program or one of OBS's), which takes the room left, TAKE, and Clear last at the edge, apart.
-	// A thin bar under it follows the transition.
-	column->addSpacing(4);
+	// A thin bar under it follows the transition. The same gaps as QuickOverlay's panel: the
+	// header, the list and this row 6 px apart.
 	auto *air = new QHBoxLayout;
 	air->setSpacing(6);
 	transition_ = new QComboBox(this);
