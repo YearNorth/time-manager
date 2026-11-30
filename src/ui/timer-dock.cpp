@@ -3,6 +3,7 @@
 #include "ui/timer-dock.hpp"
 #include "controller/timer-controller.hpp"
 #include "obs/channel-renderer.hpp"
+#include "ui/about.hpp"
 #include "ui/look.hpp"
 #include "ui/style-editor.hpp"
 #include "ui/timer-dialog.hpp"
@@ -11,8 +12,11 @@
 #include <obs-frontend-api.h>
 #include <obs-module.h>
 
+#include <memory>
+
 #include <QApplication>
 #include <QComboBox>
+#include <QDialog>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QKeySequence>
@@ -208,7 +212,8 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	reset_ = look::iconButton(look::icon::reset, text("Dock.Reset.Tip"), QStringLiteral("R"));
 	minus_ = look::iconButton(look::icon::minus, text("Dock.Minus.Tip"), QStringLiteral("-"));
 	plus_ = look::iconButton(look::icon::plus, text("Dock.Plus.Tip"), QStringLiteral("+"));
-	auto *about = look::iconButton(look::icon::info, text("Dock.About.Tip"), QStringLiteral("i"));
+	auto *about = look::iconButton(look::icon::info, text("About.Button.Tip"), QStringLiteral("i"));
+	about->setObjectName("about");
 	auto *table = look::iconButton(look::icon::lists, text("Dock.Table.Tip"), QStringLiteral("L"));
 	auto *styles = look::iconButton(look::icon::editor, text("Dock.Editor.Tip"), QStringLiteral("S"));
 	// The Push Message's bubble, red while the message is on air.
@@ -616,12 +621,11 @@ void TimerDock::shutdown()
 
 void TimerDock::showAbout()
 {
-	QMessageBox box(this);
-	box.setStyleSheet(look::styleSheet());
-	box.setWindowTitle(text("About.Title"));
-	box.setTextFormat(Qt::RichText);
-	box.setText(text("About.Text").arg(QStringLiteral(TIMEMANAGER_VERSION), QStringLiteral(TIMEMANAGER_TESTED_OBS)));
-	box.exec();
+	std::unique_ptr<QDialog> dialog(about::createDialog(
+		this, {QStringLiteral("TimeManager"), QStringLiteral(TIMEMANAGER_VERSION),
+		       QStringLiteral(TIMEMANAGER_TESTED_OBS), QString::fromUtf8(obs_get_version_string()),
+		       QStringLiteral("https://github.com/YearNorth/time-manager"), look::styleSheet()}));
+	dialog->exec();
 }
 
 } // namespace timemanager

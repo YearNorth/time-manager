@@ -1,5 +1,13 @@
 # Changelog
 
+## Non pubblicato / Unreleased
+
+- **Informazioni** uguale in tutti i plugin YearNorth: marchio Y→N↑ e «by YearNorth», «Sviluppato da Giordano Fiacchini», licenza e versione provata di OBS, link ai sorgenti, pulsanti Offrimi un caffè, Pagina del plugin e Chiudi. Copyright di YearNorth.
+
+---
+
+- **About** is the same in every YearNorth plugin: Y→N↑ mark and "by YearNorth", "Developed by Giordano Fiacchini", licence and tested OBS version, source link, Buy me a coffee, Plugin page and Close buttons. Copyright YearNorth.
+
 ## 0.1.0 — 27 novembre 2026 · Prima versione / First release
 
 **TimeManager è gratuito e open source**, come EasyMatrix, FlyingLayers e QuickOverlay: i pacchetti si scaricano dalle release di [github.com/YearNorth/time-manager](https://github.com/YearNorth/time-manager), senza account né attivazione. Sostegno facoltativo su yearnorth.com o con Buy Me a Coffee.

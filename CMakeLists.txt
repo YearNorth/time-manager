@@ -76,6 +76,7 @@ add_library(time-manager MODULE
   src/obs/element-scene.cpp src/obs/element-scene.hpp
   src/obs/channel-renderer.cpp src/obs/channel-renderer.hpp
   src/obs/integration.cpp src/obs/integration.hpp
+  src/ui/about.cpp src/ui/about.hpp
   src/ui/look.cpp src/ui/look.hpp
   src/surface/render-surface.cpp src/surface/render-surface.hpp
   src/ui/style-editor.cpp src/ui/style-editor.hpp

@@ -1,6 +1,6 @@
 # Third-party notices
 
-TimeManager: Copyright (C) 2026 Giordano Fiacchini, GPL-2.0-or-later. See LICENSE.
+TimeManager: Copyright (C) 2026 YearNorth, GPL-2.0-or-later. See LICENSE.
 
 The plugin dynamically uses libobs and the OBS frontend API (OBS Project, GPL-2.0-or-later) and Qt 6.11 (Qt Project / The Qt Company, available under LGPL/GPL/commercial licenses). These libraries are supplied by the user's OBS installation and are not copied into the TimeManager download. Texts are drawn with Qt using the fonts installed on the system; no font is included. Build SDK versions, official download URLs and integrity hashes are pinned in scripts/bootstrap-*.
 
