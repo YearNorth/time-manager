@@ -1,18 +1,6 @@
 # Changelog
 
-## Non pubblicato / Unreleased
-
-- **Informazioni** uguale in tutti i plugin YearNorth: marchio Y→N↑ e «by YearNorth», «Sviluppato da Giordano Fiacchini», licenza e versione provata di OBS, link ai sorgenti, pulsanti Offrimi un caffè, Pagina del plugin e Chiudi. Copyright di YearNorth.
-- **Conferme** come in EasyMatrix: il pulsante dice cosa fa (**Elimina**) e **Annulla** è quello predefinito; le voci di menu che chiedono conferma finiscono con «…».
-- Spazi e pulsanti come nel resto della suite: editor degli stili e finestra del timer con margini di 10 px; il pulsante con il focus non cambia aspetto con il tema di OBS.
-
----
-
-- **About** is the same in every YearNorth plugin: Y→N↑ mark and "by YearNorth", "Developed by Giordano Fiacchini", licence and tested OBS version, source link, Buy me a coffee, Plugin page and Close buttons. Copyright YearNorth.
-- **Confirmations** as in EasyMatrix: the button says what it does (**Delete**) and **Cancel** is the default; menu items that ask first end in "…".
-- Spacing and buttons as in the rest of the suite: the style editor and the timer window with 10 px margins; the focused button no longer changes look with the OBS theme.
-
-## 0.1.0 — 27 novembre 2026 · Prima versione / First release
+## 0.1.0 — 30 novembre 2026 · Prima versione / First release
 
 **TimeManager è gratuito e open source**, come EasyMatrix, FlyingLayers e QuickOverlay: i pacchetti si scaricano dalle release di [github.com/YearNorth/time-manager](https://github.com/YearNorth/time-manager), senza account né attivazione. Sostegno facoltativo su yearnorth.com o con Buy Me a Coffee.
 
@@ -25,6 +13,9 @@
 - **Push Message** al relatore, dal fumetto in alto nel pannello, che compare e scompare con una dissolvenza.
 - Tempo dall'orologio di sistema monotono; timer, stili e timer in onda salvati nella collezione di scene, così un timer in corso riprende dal punto giusto dopo un riavvio di OBS.
 - Hotkey di OBS; interfaccia in italiano e inglese.
+- **Informazioni** (il pulsante «i» del pannello), come in tutti i plugin YearNorth: versione, licenza, versione provata di OBS, link ai sorgenti, Offrimi un caffè e Pagina del plugin.
+- Prima di eliminare un timer o uno stile chiede conferma: il pulsante dice cosa fa (**Elimina**) e **Annulla** è quello predefinito.
+- Aspetto della suite, come EasyMatrix e QuickOverlay: stessi colori, spazi, pulsanti e righe delle liste; il tema di OBS non cambia il pannello.
 
 ---
 
@@ -37,3 +28,6 @@
 - **Push Message** to the speaker, from the bubble at the top of the panel, fading in and out.
 - Time from the system's monotonic clock; timers, styles and the timer on air saved in the scene collection, so a running timer picks up at the right time after OBS restarts.
 - OBS hotkeys; Italian and English interface.
+- **About** (the panel's "i" button), as in every YearNorth plugin: version, licence, tested OBS version, source link, Buy me a coffee and Plugin page.
+- Deleting a timer or a style asks first: the button says what it does (**Delete**) and **Cancel** is the default.
+- The suite's look, as EasyMatrix and QuickOverlay: the same colours, spacing, buttons and list rows; the OBS theme does not change the panel.
