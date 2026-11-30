@@ -3,10 +3,14 @@
 ## Non pubblicato / Unreleased
 
 - **Informazioni** uguale in tutti i plugin YearNorth: marchio Y→N↑ e «by YearNorth», «Sviluppato da Giordano Fiacchini», licenza e versione provata di OBS, link ai sorgenti, pulsanti Offrimi un caffè, Pagina del plugin e Chiudi. Copyright di YearNorth.
+- **Conferme** come in EasyMatrix: il pulsante dice cosa fa (**Elimina**) e **Annulla** è quello predefinito; le voci di menu che chiedono conferma finiscono con «…».
+- Spazi e pulsanti come nel resto della suite: editor degli stili e finestra del timer con margini di 10 px; il pulsante con il focus non cambia aspetto con il tema di OBS.
 
 ---
 
 - **About** is the same in every YearNorth plugin: Y→N↑ mark and "by YearNorth", "Developed by Giordano Fiacchini", licence and tested OBS version, source link, Buy me a coffee, Plugin page and Close buttons. Copyright YearNorth.
+- **Confirmations** as in EasyMatrix: the button says what it does (**Delete**) and **Cancel** is the default; menu items that ask first end in "…".
+- Spacing and buttons as in the rest of the suite: the style editor and the timer window with 10 px margins; the focused button no longer changes look with the OBS theme.
 
 ## 0.1.0 — 27 novembre 2026 · Prima versione / First release
 

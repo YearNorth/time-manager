@@ -491,7 +491,7 @@ void TimerDock::showMenu(const QPoint &at)
 	});
 	if (!id.isEmpty()) {
 		menu.addSeparator();
-		auto *remove = menu.addAction(text("Menu.Remove"));
+		auto *remove = menu.addAction(text("Menu.Remove") + QStringLiteral("…")); // "…": it asks first.
 		remove->setEnabled(list_->count() > 1);
 		connect(remove, &QAction::triggered, this, [this, id] { removeTimer(id); });
 	}
@@ -529,11 +529,8 @@ void TimerDock::removeTimer(const QString &id)
 	const Timer *t = controller_->project().find(id);
 	if (!t || controller_->project().timers.size() <= 1)
 		return;
-	QMessageBox box(QMessageBox::Question, text("Remove.Title"), text("Remove.Text").arg(t->name),
-			QMessageBox::Yes | QMessageBox::Cancel, this);
-	box.setStyleSheet(look::styleSheet());
-	box.setDefaultButton(QMessageBox::Cancel);
-	if (box.exec() == QMessageBox::Yes && controller_)
+	if (look::confirm(this, text("Remove.Title"), text("Remove.Text").arg(t->name), text("Common.Delete")) &&
+	    controller_)
 		controller_->removeTimer(id);
 }
 

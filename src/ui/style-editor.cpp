@@ -82,11 +82,14 @@ QListWidget::item { padding: 2px 4px; }
 
 	// Left: the style and its elements; right: the preview.
 	auto *columns = new QHBoxLayout(this);
+	columns->setContentsMargins(10, 10, 10, 10); // The suite's dialog: 10 px margins, 8 between blocks.
+	columns->setSpacing(8);
 	auto *left = new QVBoxLayout;
 	left->setSpacing(6);
 	columns->addLayout(left, 0);
 
 	auto *styleRow = new QHBoxLayout;
+	styleRow->setSpacing(6);
 	styles_ = new QComboBox;
 	auto *add = look::iconButton(look::icon::plus, text("Editor.Style.New.Tip"), QStringLiteral("+"));
 	remove_ = look::iconButton(look::icon::trash, text("Editor.Style.Remove.Tip"), QStringLiteral("-"));
@@ -394,11 +397,9 @@ void StyleEditor::removeStyle()
 	const Style *style = currentStyle();
 	if (!style || !controller_ || controller_->project().styles.size() <= 1)
 		return;
-	QMessageBox box(QMessageBox::Question, text("Editor.Style.Remove.Title"),
-			text("Editor.Style.Remove.Text").arg(style->name), QMessageBox::Yes | QMessageBox::Cancel, this);
-	box.setStyleSheet(look::styleSheet());
-	box.setDefaultButton(QMessageBox::Cancel);
-	if (box.exec() == QMessageBox::Yes && controller_)
+	if (look::confirm(this, text("Editor.Style.Remove.Title"), text("Editor.Style.Remove.Text").arg(style->name),
+			  text("Common.Delete")) &&
+	    controller_)
 		controller_->removeStyle(styleId_);
 }
 

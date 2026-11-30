@@ -629,11 +629,7 @@ void TimerTable::removeRows(const QStringList &ids)
 	if (ids.size() == 1)
 		if (const Timer *t = controller_->project().find(ids.first()))
 			question = text("Remove.Text").arg(t->name);
-	QMessageBox box(QMessageBox::Question, text("Table.Title"), question, QMessageBox::Yes | QMessageBox::Cancel,
-			this);
-	box.setStyleSheet(look::styleSheet());
-	box.setDefaultButton(QMessageBox::Cancel);
-	if (box.exec() != QMessageBox::Yes || !controller_)
+	if (!look::confirm(this, text("Table.Title"), question, text("Common.Delete")) || !controller_)
 		return;
 	for (const auto &id : ids) {
 		checked_.remove(id);
@@ -660,7 +656,7 @@ void TimerTable::showCellMenu(const QPoint &at)
 		down->setEnabled(row + 1 < table_->rowCount());
 		connect(down, &QAction::triggered, controller_, [c = controller_, row] { c->moveTimer(row, row + 1); });
 		menu.addSeparator();
-		auto *remove = menu.addAction(text("Menu.Remove"));
+		auto *remove = menu.addAction(text("Menu.Remove") + QStringLiteral("…")); // "…": it asks first.
 		remove->setEnabled(controller_->project().timers.size() > 1);
 		connect(remove, &QAction::triggered, this, [this, id] { removeRows(targetsFor(id)); });
 	}

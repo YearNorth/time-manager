@@ -43,7 +43,11 @@ TimerDialog::TimerDialog(const Timer &timer, const QVector<Style> &styles, const
 	setWindowTitle(title);
 	setStyleSheet(look::styleSheet());
 	auto *column = new QVBoxLayout(this);
+	column->setContentsMargins(10, 10, 10, 10); // The suite's dialog: 10 px margins, 8 between blocks.
+	column->setSpacing(8);
 	form_ = new QFormLayout;
+	form_->setHorizontalSpacing(8);
+	form_->setVerticalSpacing(4);
 	form_->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
 	name_ = new QLineEdit(timer.name);
