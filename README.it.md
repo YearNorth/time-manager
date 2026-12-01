@@ -4,6 +4,8 @@
 
 Timer, countdown e orologi per gli eventi live, dentro OBS Studio: il tempo del relatore sul monitor di palco, un countdown sullo streaming, l'ora, e i messaggi al relatore, mandati in onda con **TAKE**.
 
+<img src="docs/images/timemanager-styles.png" alt="L'editor degli stili di TimeManager in OBS: elementi e colori a sinistra, anteprima di un countdown con un messaggio al relatore a destra" width="800">
+
 - **Timer**: conto alla rovescia, cronometro, conto alla rovescia fino a un orario («fino alle 14:30») e orologio. Ambra all'avviso, rosso alla fine, e se vuoi continua a contare oltre il tempo (-00:12).
 - **TAKE e Clear**: il timer selezionato è pronto; TAKE lo manda in onda e lo avvia. Cambiare la selezione non cambia mai ciò che è in onda. La transizione del TAKE è quella del Program (Follow Program) o una di OBS solo per TimeManager, [FlyingLayers](https://github.com/YearNorth/flying-layers) compresa; la durata è quella di OBS.
 - **Stili**: dove e come la sorgente mostra il tempo, il nome del timer, il messaggio e l'orologio, posizionati con il mouse in un editor con anteprima disegnata da OBS. Uno stile per timer; due pronti, *Relatore* (a tutto schermo, per il monitor di palco) e *Angolo* (piccolo, per lo streaming).

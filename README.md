@@ -4,6 +4,8 @@
 
 Timers, countdowns and clocks for live events, inside OBS Studio: the speaker's time on a confidence monitor, a countdown on the stream, the time of day, and messages to the speaker, put on air with **TAKE**.
 
+<img src="docs/images/timemanager-styles.png" alt="The TimeManager style editor in OBS: elements and colours on the left, preview of a countdown with a message to the speaker on the right" width="800">
+
 - **Timers**: countdown, stopwatch, countdown to a time of day ("until 14:30") and clock. Amber at the warning, red near the end, and counting over time (-00:12) if you want.
 - **TAKE and Clear**: the selected timer is ready; TAKE puts it on air and starts it. Changing the selection never changes what is on air. The TAKE's transition is the Program's (Follow Program) or one of OBS's for TimeManager only, [FlyingLayers](https://github.com/YearNorth/flying-layers) included; the duration is OBS's.
 - **Styles**: where and how the source shows the time, the timer's name, the message and the clock, placed with the mouse in an editor with a preview drawn by OBS. One style per timer; two presets, *Speaker* (full screen, for the stage monitor) and *Corner* (small, for the stream).
