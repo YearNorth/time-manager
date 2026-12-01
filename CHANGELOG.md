@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0 — 1 dicembre 2026 · Versione stabile / Stable release
+
+- **Versione stabile**: le funzioni della 0.2.1, senza cambiamenti nel comportamento.
+- Con **EasyMatrix 2.2.0** o successivo, un preset di EasyMatrix può includere un timer: il suo TAKE lo manda in onda e lo avvia, insieme alle uscite (`docs/INTEGRATION.md`).
+
+---
+
+- **Stable release**: the features of 0.2.1, with no change in behaviour.
+- With **EasyMatrix 2.2.0** or later, an EasyMatrix preset can include a timer: its TAKE puts it on air and starts it, together with the outputs (`docs/INTEGRATION.md`).
+
 ## 0.2.1 — 1 dicembre 2026 · Correzione / Fix
 
 - Si può eliminare anche l'ultimo timer: la scaletta può restare vuota. Prima il plugin teneva sempre almeno un timer, e una collezione salvata senza timer ne riceveva uno nuovo alla riapertura.

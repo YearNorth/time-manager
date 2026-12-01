@@ -1,6 +1,6 @@
 # TimeManager · compatibilità / compatibility
 
-Versione / version 0.2.1 · 1 dicembre 2026
+Versione / version 1.0.0 · 1 dicembre 2026
 
 | Sistema / System | Pacchetto / Package | Stato / Status |
 | --- | --- | --- |
