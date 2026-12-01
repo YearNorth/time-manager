@@ -12,6 +12,7 @@
 #include <obs-frontend-api.h>
 #include <obs-module.h>
 
+#include <cstdlib>
 #include <memory>
 
 #include <QApplication>
@@ -82,6 +83,15 @@ QString obsCurrentTransition()
 	return name;
 }
 
+// A timer's speed as the operator reads it: "+10%", "−5%"; empty at real time.
+QString speedText(const Timer &t)
+{
+	if (!t.controllable() || t.ratePercent == 100)
+		return {};
+	const int delta = t.ratePercent - 100;
+	return (delta > 0 ? QStringLiteral("+%1%") : QStringLiteral("\u2212%1%")).arg(std::abs(delta));
+}
+
 // One row per timer: a dot (red on air, orange ready), the name, a play or pause mark once it has
 // run, and on the right the time in its colour. Painted from the controller at every refresh, so
 // the list never holds old times.
@@ -128,6 +138,19 @@ public:
 		const int timeWidth = QFontMetrics(timeFont).horizontalAdvance(time);
 		// Running: a green play mark; paused: two orange bars.
 		const int markWidth = t->controllable() && t->started() ? 14 : 0;
+		// A speed other than real time, in orange before the mark: for the operator only, the
+		// source never shows it.
+		const QString rate = speedText(*t);
+		QFont rateFont = option.font;
+		rateFont.setBold(true);
+		rateFont.setPointSizeF(option.font.pointSizeF() * 0.85);
+		const int rateWidth = rate.isEmpty() ? 0 : QFontMetrics(rateFont).horizontalAdvance(rate) + 8;
+		if (!rate.isEmpty()) {
+			p->setFont(rateFont);
+			p->setPen(look::pending);
+			const QRect rateRect(area.right() - timeWidth - 12 - markWidth - rateWidth, area.top(), rateWidth, area.height());
+			p->drawText(rateRect, Qt::AlignVCenter | Qt::AlignLeft, rate);
+		}
 		if (markWidth) {
 			const double cy = area.center().y(), x = area.right() - timeWidth - 12;
 			p->setPen(Qt::NoPen);
@@ -143,7 +166,7 @@ public:
 		}
 		p->setPen(look::text);
 		p->setFont(option.font);
-		const QRect nameRect = area.adjusted(14, 0, -timeWidth - 12 - markWidth, 0); // Text at 24 px.
+		const QRect nameRect = area.adjusted(14, 0, -timeWidth - 12 - markWidth - rateWidth, 0); // Text at 24 px.
 		p->drawText(nameRect, Qt::AlignVCenter | Qt::AlignLeft,
 			    QFontMetrics(option.font).elidedText(t->name, Qt::ElideRight, nameRect.width()));
 		p->setFont(timeFont);
@@ -483,6 +506,22 @@ void TimerDock::showMenu(const QPoint &at)
 		down->setEnabled(index + 1 < list_->count());
 		connect(down, &QAction::triggered, controller_,
 			[c = controller_, index] { c->moveTimer(index, index + 1); });
+		// Speed, for countdown and stopwatch: real time, or faster or slower in steps of 5%.
+		const Timer *t = controller_->project().find(id);
+		if (t && t->controllable()) {
+			menu.addSeparator();
+			auto *speed = menu.addMenu(text("Menu.Speed"));
+			speed->setStyleSheet(look::styleSheet());
+			speed->setToolTipsVisible(true);
+			for (int percent = Timer::maxRatePercent; percent >= Timer::minRatePercent; percent -= Timer::rateStepPercent) {
+				Timer sample;
+				sample.ratePercent = percent;
+				auto *choice = speed->addAction(percent == 100 ? text("Menu.Speed.Normal") : speedText(sample));
+				choice->setCheckable(true);
+				choice->setChecked(t->ratePercent == percent);
+				connect(choice, &QAction::triggered, controller_, [c = controller_, id, percent] { c->setRate(id, percent); });
+			}
+		}
 	}
 	connect(menu.addAction(text("Menu.New")), &QAction::triggered, this, &TimerDock::addTimer);
 	connect(menu.addAction(text("Menu.Table")), &QAction::triggered, this, [this, id] {

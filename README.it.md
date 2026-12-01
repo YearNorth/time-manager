@@ -10,7 +10,8 @@ Timer, countdown e orologi per gli eventi live, dentro OBS Studio: il tempo del 
 - **Scaletta**: i timer dell'evento in una tabella, una riga per intervento, modificata sul posto; un valore dato alle righe selezionate vale per tutte.
 - **Push Message**: un messaggio al relatore, dal fumetto in alto nel pannello, che compare e scompare con una dissolvenza.
 - **Tempo stabile**: i timer usano l'orologio di sistema monotono e sono salvati con la collezione di scene, quindi dopo un riavvio di OBS un timer continua dal punto giusto.
-- **Hotkey di OBS** per TAKE, Clear, avvia/pausa, riporta all'inizio, ±1 minuto, timer successivo e precedente, e messaggio.
+- **Velocità**: per riportare nel suo tempo un intervento che sfora, da −20% a +25% a passi del 5%. Il relatore non vede scatti; la velocità la mostra solo il pannello.
+- **Hotkey di OBS** per TAKE, Clear, avvia/pausa, riporta all'inizio, ±1 minuto, velocità, timer successivo e precedente, e messaggio.
 - Funziona da solo; con [EasyMatrix](https://github.com/YearNorth/easy-matrix) il monitor del relatore è semplicemente una delle sue uscite, e un'[interfaccia](docs/INTEGRATION.md) permette ai preset di EasyMatrix di mandare in onda un timer con il loro TAKE.
 
 Richiede OBS Studio 33.0.1 su macOS (Apple Silicon) o Windows (x64, oppure ARM64 con OBS ARM64 nativo).

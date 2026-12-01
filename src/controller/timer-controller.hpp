@@ -57,6 +57,14 @@ public:
 	void addMinuteSelected() { adjust(project_.selectedId, 60000); }
 	void removeMinuteSelected() { adjust(project_.selectedId, -60000); }
 
+	// Speed, in percent of real time (Timer::ratePercent): from the panel's menu on a timer, and
+	// with the hotkeys on the timer on air (or the selected one), as start/pause. Logged with the
+	// time shown and the real time run.
+	void setRate(const QString &id, int percent);
+	void fasterOnAir();
+	void slowerOnAir();
+	void normalRateOnAir();
+
 	// Definitions: a changed definition keeps the timer's run state.
 	void addTimer(Timer timer);
 	void updateTimer(const Timer &definition);

@@ -216,6 +216,55 @@ int main()
 		const Project r = Project::fromJson(p.toJson(at(7000)), at(7000));
 		check(r.onAirId.isEmpty(), "take json: a timer on air that is gone is not on air");
 	}
+	{
+		// Speed: 110% for 60 real seconds shows 66 s gone; a change of speed never makes the time
+		// jump; the real time run is kept apart for the log.
+		Timer t = countdown(600000);
+		t.start(at(0));
+		t.setRate(110, at(0));
+		check(t.elapsedMs(at(60000)) == 66000 && t.display(at(60000)) == QStringLiteral("08:54"),
+		      "speed: +10% for a minute shows 66 s gone");
+		const qint64 before = t.elapsedMs(at(60000));
+		t.setRate(90, at(60000));
+		check(t.elapsedMs(at(60000)) == before, "speed: a change does not move what is shown");
+		check(t.elapsedMs(at(70000)) == before + 9000, "speed: then runs at the new speed");
+		check(t.realElapsedMs(at(70000)) == 70000, "speed: the real time run is kept");
+		t.adjust(60000, at(70000));
+		check(t.realElapsedMs(at(70000)) == 70000 && t.elapsedMs(at(70000)) == before + 9000 - 60000,
+		      "speed: a minute added changes the time shown, not the real time");
+		t.pause(at(80000));
+		check(t.elapsedMs(at(999999)) == before + 18000 - 60000 && t.realElapsedMs(at(999999)) == 80000,
+		      "speed: a pause holds both");
+		t.setRate(500, at(80000));
+		check(t.ratePercent == Timer::maxRatePercent, "speed: kept within the limits (up)");
+		t.setRate(10, at(80000));
+		check(t.ratePercent == Timer::minRatePercent, "speed: kept within the limits (down)");
+		t.reset();
+		check(t.ratePercent == 100 && t.realElapsedMs(at(0)) == 0, "speed: reset brings it back to normal");
+		Timer clock;
+		clock.kind = TimerKind::Clock;
+		clock.setRate(120, at(0));
+		check(clock.ratePercent == 100, "speed: the time of day never changes speed");
+	}
+	{
+		// Speed saved and read back: a running sped-up timer picks up at its speed after a restart,
+		// and a running timer saved by 0.1.0 (startedAtWallMs only) still reads.
+		Project p = Project::defaults();
+		p.timers[0].durationMs = 600000;
+		p.timers[0].start(at(0));
+		p.timers[0].setRate(120, at(0));
+		const QByteArray json = p.toJson(at(50000)); // 60 s shown, 50 s real.
+		// Restart 10 s later on the wall clock, with the steady clock from another value.
+		const Project q = Project::fromJson(json, at(3, 10000));
+		check(q.timers[0].running && q.timers[0].ratePercent == 120 && q.timers[0].elapsedMs(at(3, 10000)) == 72000,
+		      "speed json: picks up at its speed");
+		check(q.timers[0].realElapsedMs(at(3, 10000)) == 60000, "speed json: and the real time run");
+		check(q.timers[0].elapsedMs(at(10003, 20000)) == 84000, "speed json: then runs at its speed");
+		const QByteArray old = R"({"version":2,"timers":[{"id":"a","kind":"countdown","durationMs":300000,"state":"running","startedAtWallMs":1795787940000}]})";
+		const Project r = Project::fromJson(old, at(0));
+		check(r.timers[0].running && r.timers[0].ratePercent == 100 && r.timers[0].display(at(0)) == QStringLiteral("04:00"),
+		      "speed json: a running timer saved by 0.1.0");
+	}
 	check(clockText(at(0, 5000), false) == QStringLiteral("14:00") && clockText(at(0, 5000), true) == QStringLiteral("14:00:05"),
 	      "clock text");
 

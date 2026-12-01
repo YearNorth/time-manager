@@ -10,7 +10,8 @@ Timers, countdowns and clocks for live events, inside OBS Studio: the speaker's 
 - **Scaletta**: the event's timers as a table, one row per talk, edited in place; a value given to the selected rows goes to all of them.
 - **Push Message**: a message to the speaker, from the bubble at the top of the panel, shown and hidden with a fade.
 - **Steady time**: timers run on the system's monotonic clock and are saved with the scene collection, so a timer keeps running at the right time after OBS restarts.
-- **OBS hotkeys** for TAKE, Clear, start/pause, reset, ±1 minute, next and previous timer, and the message.
+- **Speed**: bring a talk running late back into its slot, from −20% to +25% in steps of 5%. The speaker sees no jump; only the panel shows the speed.
+- **OBS hotkeys** for TAKE, Clear, start/pause, reset, ±1 minute, speed, next and previous timer, and the message.
 - Works on its own; with [EasyMatrix](https://github.com/YearNorth/easy-matrix) the speaker's monitor is just one of its outputs, and an [interface](docs/INTEGRATION.md) lets EasyMatrix's presets put a timer on air with their TAKE.
 
 Requires OBS Studio 33.0.1 on macOS (Apple Silicon) or Windows (x64, or ARM64 with native ARM64 OBS).

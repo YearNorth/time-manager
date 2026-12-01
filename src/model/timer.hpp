@@ -59,12 +59,25 @@ struct Timer {
 	bool running = false;
 	qint64 elapsedBeforeMs = 0;
 	qint64 runStartSteadyMs = 0;
+	// Speed, in percent of real time: what the timer shows runs this fast. The operator speeds a
+	// talk up (110: a shown second lasts 0.91 s) to bring it back into its slot, or slows it down.
+	// Countdown and stopwatch only; the time of day never changes speed. Back to 100 at reset.
+	static constexpr int minRatePercent = 80;
+	static constexpr int maxRatePercent = 125;
+	static constexpr int rateStepPercent = 5;
+	int ratePercent = 100;
+	// The real time it has run, whatever its speed, for the log: a sped-up stopwatch no longer
+	// measures the talk. Before the current run, as elapsedBeforeMs.
+	qint64 realBeforeMs = 0;
 
 	// Kinds driven by the time of day ignore start, pause and reset.
 	bool controllable() const { return kind == TimerKind::Countdown || kind == TimerKind::CountUp; }
 	// Countdown and target count towards a limit and change colour; the others do not.
 	bool hasLimit() const { return kind == TimerKind::Countdown || kind == TimerKind::Target; }
+	// What it shows as elapsed: real time run at its speed, plus the minutes added or taken.
 	qint64 elapsedMs(const Now &now) const;
+	// The real time it has run, at any speed and without the minutes added or taken.
+	qint64 realElapsedMs(const Now &now) const;
 	// Time left before zero (negative over time). Countdown and target only.
 	qint64 remainingMs(const Now &now) const;
 	// Has it been started since the last reset (running or paused)?
@@ -79,6 +92,8 @@ struct Timer {
 	void reset();
 	// Adds time to what the timer shows: a countdown gets more time left, a count-up more elapsed.
 	void adjust(qint64 deltaMs, const Now &now);
+	// A new speed from now on, kept within the limits: what is shown does not jump.
+	void setRate(int percent, const Now &now);
 };
 
 // "05:00", "1:02:03", "-00:12". Seconds rounded the way a stage timer counts: a countdown shows

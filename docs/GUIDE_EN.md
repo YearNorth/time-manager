@@ -36,7 +36,7 @@ The panel stays open for the whole show.
 
 - **Top left**, on the selected timer: **reset** (back to the start), **−1** and **+1** (one minute less or more, before it starts too and while it runs); then the Push Message's **bubble** (section 8).
 - **Top right**: About, **Scaletta** (the timers as a table, section 5) and **Styles** (the editor, section 7).
-- **The timer list**: red dot on the timer on air, orange on the one ready. A timer that has run has a green triangle while running and two orange bars when paused. On the right, its time in its colour. Drag to reorder; double click opens its row in the Scaletta; right click to edit it, open it in the Scaletta, duplicate, move or delete it, or add a new timer.
+- **The timer list**: red dot on the timer on air, orange on the one ready. A timer that has run has a green triangle while running and two orange bars when paused. On the right, its time in its colour. Drag to reorder; double click opens its row in the Scaletta; right click to edit it, change its speed (section 5), open it in the Scaletta, duplicate, move or delete it, or add a new timer. Beside the time, in orange, the speed when it is not the normal one (+10%).
 - **The TAKE row**, the last one, is only for putting on air, and is the same in every YearNorth plugin:
   - the **TAKE transition** (section 9);
   - **TAKE** (also ⌘+Return on a Mac, Ctrl+Return on Windows) puts the selected timer on air and starts it; it is greyed when the selected timer is already on air as it is;
@@ -79,6 +79,12 @@ The same settings are also in a window, with a right click on a timer in the pan
 A countdown shows 05:00 until five minutes have fully gone and reaches 00:00 exactly at zero, as a stage timer does.
 
 Changing the duration, the thresholds or the format of a running timer does not stop it: the new duration applies to the time already gone. Changing its kind resets it.
+
+**Speed.** A talk running late can be brought back into its slot without the speaker seeing a jump: right click on a countdown or a stopwatch → **Speed**, from −20% to +25% in steps of 5%. At +10% a second shown lasts 0.91 real seconds: over ten minutes left it gives back about 55 seconds. What is shown never jumps when the speed changes, and the source never shows the speed: only the panel does, in orange beside the time.
+
+- The speed goes back to normal with **Normal (100%)**, with the hotkey or with reset. A timer keeps its speed when it is edited, and after a restart of OBS.
+- The clock and "until a time of day" always follow the real time: they have no speed.
+- A sped-up stopwatch no longer measures the real length of the talk: the OBS log writes, at each change of speed and at Clear, the time shown and the real time run.
 
 ## 6. The TimeManager source
 
@@ -128,11 +134,11 @@ With **EasyMatrix** the timer goes only to the outputs whose scene contains the 
 
 ## 10. Hotkeys
 
-In **Settings → Hotkeys** you find "TimeManager: TAKE", "Clear", "start or pause", "back to the start", "+1 minute", "-1 minute", "next timer", "previous timer" and "show or hide the message". "Start or pause" acts on the timer on air, as the button beside TAKE; the others, but TAKE and Clear, on the selected timer. They are saved with the scene collection; a Stream Deck uses them through OBS's hotkeys.
+In **Settings → Hotkeys** you find "TimeManager: TAKE", "Clear", "start or pause", "back to the start", "+1 minute", "-1 minute", "next timer", "previous timer", "show or hide the message", "5% faster", "5% slower" and "normal speed". "Start or pause" and the three speed hotkeys act on the timer on air, as the button beside TAKE; the others, but TAKE and Clear, on the selected timer. They are saved with the scene collection; a Stream Deck uses them through OBS's hotkeys.
 
 ## 11. Where the data is
 
-Timers, styles, message, the timer on air and hotkeys are saved **in the OBS scene collection**, right after every change. A running timer is saved as the time it started: if OBS closes or crashes, when it opens again the timer is still running and shows the right time. To back up, export the collection (Scene Collection → Export).
+Timers, styles, message, the timer on air and hotkeys are saved **in the OBS scene collection**, right after every change. A running timer is saved with the time it shows, its speed and when: if OBS closes or crashes, when it opens again the timer is still running and shows the right time. To back up, export the collection (Scene Collection → Export).
 
 Actions (TAKE, Clear, start, pause, ±1 minute, message) are written to the OBS log with the `[time-manager]` prefix.
 

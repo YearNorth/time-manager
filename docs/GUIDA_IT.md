@@ -36,7 +36,7 @@ Il pannello resta aperto durante tutto lo spettacolo.
 
 - **In alto a sinistra**, sul timer selezionato: **riporta all'inizio**, **−1** e **+1** (un minuto in meno o in più, anche prima di partire e mentre corre); poi il **fumetto** del Push Message (sezione 8).
 - **In alto a destra**: Informazioni, **Scaletta** (i timer in una tabella, sezione 5) e **Stili** (l'editor, sezione 7).
-- **L'elenco dei timer**: pallino rosso su quello in onda, arancione su quello pronto. Un timer partito ha un triangolo verde se corre e due barre arancioni se è in pausa. A destra il tempo, nel suo colore. Si trascina per riordinare; doppio clic apre la sua riga nella Scaletta; clic destro per modificarlo, aprirlo nella Scaletta, duplicarlo, spostarlo, eliminarlo o aggiungere un nuovo timer.
+- **L'elenco dei timer**: pallino rosso su quello in onda, arancione su quello pronto. Un timer partito ha un triangolo verde se corre e due barre arancioni se è in pausa. A destra il tempo, nel suo colore. Si trascina per riordinare; doppio clic apre la sua riga nella Scaletta; clic destro per modificarlo, cambiarne la velocità (sezione 5), aprirlo nella Scaletta, duplicarlo, spostarlo, eliminarlo o aggiungere un nuovo timer. Accanto al tempo, in arancione, la velocità quando non è quella normale (+10%).
 - **La riga del TAKE**, l'ultima, serve solo a mandare in onda, ed è uguale in tutti i plugin YearNorth:
   - la **transizione del TAKE** (sezione 9);
   - **TAKE** (anche ⌘+Invio su Mac, Ctrl+Invio su Windows) manda in onda il timer selezionato e lo avvia; è spento quando il timer selezionato è già in onda così com'è;
@@ -79,6 +79,12 @@ Le stesse impostazioni sono anche in una finestra, con il clic destro su un time
 Un conto alla rovescia mostra 05:00 finché non sono passati del tutto cinque minuti e arriva a 00:00 esattamente allo zero, come un timer da palco.
 
 Cambiare durata, soglie o formato di un timer che corre non lo ferma: la nuova durata vale per il tempo già passato. Cambiare il tipo lo riporta all'inizio.
+
+**Velocità.** Un intervento che sfora si può riportare nel suo tempo senza che il relatore veda scatti: clic destro su un conto alla rovescia o un cronometro → **Velocità**, da −20% a +25% a passi del 5%. A +10% un secondo mostrato dura 0,91 secondi reali: su dieci minuti che restano se ne recuperano circa 55. Quando cambia la velocità il tempo mostrato non salta, e la sorgente non mostra mai la velocità: la vede solo il pannello, in arancione accanto al tempo.
+
+- La velocità torna normale con **Normale (100%)**, con l'hotkey o riportando il timer all'inizio. Un timer la conserva quando lo modifichi e dopo un riavvio di OBS.
+- L'orologio e «fino a un orario» seguono sempre l'ora vera: non hanno velocità.
+- Un cronometro accelerato non misura più la durata reale dell'intervento: il log di OBS scrive, a ogni cambio di velocità e al Clear, il tempo mostrato e quello reale.
 
 ## 6. La sorgente TimeManager
 
@@ -128,11 +134,11 @@ Con **EasyMatrix** il timer va solo sulle uscite la cui scena contiene la sorgen
 
 ## 10. Hotkey
 
-In **Impostazioni → Tasti di scelta rapida** trovi «TimeManager: TAKE», «Clear», «avvia o pausa», «riporta all'inizio», «+1 minuto», «-1 minuto», «timer successivo», «timer precedente» e «mostra o nascondi il messaggio». «Avvia o pausa» agisce sul timer in onda, come il pulsante accanto al TAKE; le altre, tranne TAKE e Clear, sul timer selezionato. Si salvano con la collezione di scene; con uno Stream Deck si usano attraverso le hotkey di OBS.
+In **Impostazioni → Tasti di scelta rapida** trovi «TimeManager: TAKE», «Clear», «avvia o pausa», «riporta all'inizio», «+1 minuto», «-1 minuto», «timer successivo», «timer precedente», «mostra o nascondi il messaggio», «più veloce del 5%», «più lento del 5%» e «velocità normale». «Avvia o pausa» e le tre della velocità agiscono sul timer in onda, come il pulsante accanto al TAKE; le altre, tranne TAKE e Clear, sul timer selezionato. Si salvano con la collezione di scene; con uno Stream Deck si usano attraverso le hotkey di OBS.
 
 ## 11. Dove sono i dati
 
-Timer, stili, messaggio, timer in onda e hotkey sono salvati **nella collezione di scene di OBS**, subito dopo ogni modifica. Un timer che corre è salvato come l'ora in cui è partito: se OBS si chiude o si blocca, alla riapertura il timer è ancora in corso e mostra il tempo giusto. Per fare un backup esporta la collezione (Collezione di scene → Esporta).
+Timer, stili, messaggio, timer in onda e hotkey sono salvati **nella collezione di scene di OBS**, subito dopo ogni modifica. Un timer che corre è salvato con il tempo che mostra, la sua velocità e l'ora: se OBS si chiude o si blocca, alla riapertura il timer è ancora in corso e mostra il tempo giusto. Per fare un backup esporta la collezione (Collezione di scene → Esporta).
 
 Le azioni (TAKE, Clear, avvio, pausa, ±1 minuto, messaggio) sono scritte nel log di OBS con il prefisso `[time-manager]`.
 

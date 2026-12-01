@@ -63,6 +63,12 @@ void TimerController::setTransition(const QString &name)
 
 void TimerController::clear()
 {
+	// The talk's real length next to what the timer showed: they differ after a change of speed
+	// or a minute added or taken.
+	if (const Timer *t = project_.find(project_.onAirId); t && t->controllable() && t->started())
+		blog(LOG_INFO, "[time-manager] %s: off air at %s, run %s in real time, speed %d%%",
+		     t->name.toUtf8().constData(), t->display(now()).toUtf8().constData(),
+		     formatDuration(t->realElapsedMs(now()), TimeFormat::Auto, false).toUtf8().constData(), t->ratePercent);
 	if (!project_.clear())
 		return;
 	changed();
@@ -121,6 +127,38 @@ void TimerController::adjust(const QString &id, qint64 deltaMs)
 	changed();
 }
 
+void TimerController::setRate(const QString &id, int percent)
+{
+	Timer *t = project_.find(id);
+	if (!t || !t->controllable())
+		return;
+	const int before = t->ratePercent;
+	t->setRate(percent, now());
+	if (t->ratePercent == before)
+		return;
+	blog(LOG_INFO, "[time-manager] %s: speed %d%% at %s (real time run %s)", t->name.toUtf8().constData(),
+	     t->ratePercent, t->display(now()).toUtf8().constData(),
+	     formatDuration(t->realElapsedMs(now()), TimeFormat::Auto, false).toUtf8().constData());
+	changed();
+}
+
+void TimerController::fasterOnAir()
+{
+	if (const Timer *t = project_.find(runTargetId()))
+		setRate(t->id, t->ratePercent + Timer::rateStepPercent);
+}
+
+void TimerController::slowerOnAir()
+{
+	if (const Timer *t = project_.find(runTargetId()))
+		setRate(t->id, t->ratePercent - Timer::rateStepPercent);
+}
+
+void TimerController::normalRateOnAir()
+{
+	setRate(runTargetId(), 100);
+}
+
 void TimerController::toggleSelected()
 {
 	toggle(project_.selectedId);
@@ -155,6 +193,8 @@ void applyDefinition(Timer &t, const Timer &definition)
 		updated.running = t.running;
 		updated.elapsedBeforeMs = t.elapsedBeforeMs;
 		updated.runStartSteadyMs = t.runStartSteadyMs;
+		updated.realBeforeMs = t.realBeforeMs;
+		updated.ratePercent = t.ratePercent; // Its speed is part of the run, not of the definition.
 	} else {
 		updated.reset();
 	}

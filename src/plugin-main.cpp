@@ -59,7 +59,7 @@ constexpr const char *kConfigKey = "time-manager";
 // Key of the hotkey bindings, saved with the collection like OBS's own frontend hotkeys.
 constexpr const char *kHotkeysKey = "time-manager-hotkeys";
 
-// The commands as OBS hotkeys: TAKE, Clear, and start/pause on the timer on air as the TAKE row's;
+// The commands as OBS hotkeys: TAKE, Clear, and start/pause and speed on the timer on air as the TAKE row's;
 // the others on the selected timer. Settings → Hotkeys, and Stream Deck through OBS.
 struct Command {
 	const char *name; // Stable: the saved bindings refer to it.
@@ -77,6 +77,9 @@ Command commands[] = {
 	{"time_manager.next", "Hotkey.Next", &TimerController::selectNext},
 	{"time_manager.previous", "Hotkey.Previous", &TimerController::selectPrevious},
 	{"time_manager.message", "Hotkey.Message", &TimerController::toggleMessage},
+	{"time_manager.faster", "Hotkey.Faster", &TimerController::fasterOnAir},
+	{"time_manager.slower", "Hotkey.Slower", &TimerController::slowerOnAir},
+	{"time_manager.normal_speed", "Hotkey.NormalSpeed", &TimerController::normalRateOnAir},
 };
 
 void on_hotkey(void *data, obs_hotkey_id, obs_hotkey_t *, bool pressed)

@@ -242,7 +242,13 @@ QTime parseTimeOfDay(const QString &text)
 
 qint64 Timer::elapsedMs(const Now &now) const
 {
-	return elapsedBeforeMs + (running ? std::max<qint64>(0, now.steadyMs - runStartSteadyMs) : 0);
+	const qint64 run = running ? std::max<qint64>(0, now.steadyMs - runStartSteadyMs) : 0;
+	return elapsedBeforeMs + run * ratePercent / 100;
+}
+
+qint64 Timer::realElapsedMs(const Now &now) const
+{
+	return realBeforeMs + (running ? std::max<qint64>(0, now.steadyMs - runStartSteadyMs) : 0);
 }
 
 qint64 Timer::remainingMs(const Now &now) const
@@ -304,6 +310,7 @@ void Timer::pause(const Now &now)
 	if (!running)
 		return;
 	elapsedBeforeMs = elapsedMs(now);
+	realBeforeMs = realElapsedMs(now);
 	running = false;
 }
 
@@ -319,7 +326,9 @@ void Timer::reset()
 {
 	running = false;
 	elapsedBeforeMs = 0;
+	realBeforeMs = 0;
 	runStartSteadyMs = 0;
+	ratePercent = 100;
 }
 
 void Timer::adjust(qint64 deltaMs, const Now &now)
@@ -328,12 +337,28 @@ void Timer::adjust(qint64 deltaMs, const Now &now)
 		return;
 	// Fold the current run in, so the change applies to what is shown now.
 	elapsedBeforeMs = elapsedMs(now);
+	realBeforeMs = realElapsedMs(now);
 	if (running)
 		runStartSteadyMs = now.steadyMs;
 	if (kind == TimerKind::Countdown)
 		elapsedBeforeMs -= deltaMs;
 	else
 		elapsedBeforeMs = std::max<qint64>(0, elapsedBeforeMs + deltaMs);
+}
+
+void Timer::setRate(int percent, const Now &now)
+{
+	if (!controllable())
+		return;
+	percent = std::clamp(percent, minRatePercent, maxRatePercent);
+	if (percent == ratePercent)
+		return;
+	// The run so far at the old speed, the rest at the new one: the time shown does not jump.
+	elapsedBeforeMs = elapsedMs(now);
+	realBeforeMs = realElapsedMs(now);
+	if (running)
+		runStartSteadyMs = now.steadyMs;
+	ratePercent = percent;
 }
 
 QStringList presetStyleKeys()
@@ -461,13 +486,20 @@ QByteArray Project::toJson(const Now &now) const
 		o["clockSeconds"] = t.clockSeconds;
 		o["style"] = t.styleId;
 		o["startOnTake"] = t.startOnTake;
+		if (t.ratePercent != 100)
+			o["rate"] = t.ratePercent;
 		if (t.running) {
-			// The wall time it would have started at to show what it shows now.
+			// What it shows and has run now, and when: read back at its speed. startedAtWallMs, the
+			// wall time it would have started at to show what it shows now, is for version 0.1.0.
 			o["state"] = QStringLiteral("running");
 			o["startedAtWallMs"] = double(now.wallMs - t.elapsedMs(now));
-		} else if (t.elapsedBeforeMs != 0) {
+			o["elapsedMs"] = double(t.elapsedMs(now));
+			o["realMs"] = double(t.realElapsedMs(now));
+			o["savedAtWallMs"] = double(now.wallMs);
+		} else if (t.elapsedBeforeMs != 0 || t.realBeforeMs != 0) {
 			o["state"] = QStringLiteral("paused");
 			o["elapsedMs"] = double(t.elapsedBeforeMs);
+			o["realMs"] = double(t.realBeforeMs);
 		} else {
 			o["state"] = QStringLiteral("stopped");
 		}
@@ -550,13 +582,24 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 		if (!project.findStyle(t.styleId))
 			t.styleId = project.styles.first().id;
 		const QString state = o["state"].toString();
+		if (t.controllable())
+			t.ratePercent = std::clamp(o["rate"].toInt(100), Timer::minRatePercent, Timer::maxRatePercent);
 		if (t.controllable() && state == QLatin1String("running")) {
-			// Picked up where it is now: the time since it started, read on the wall clock.
+			// Picked up where it is now: the time since it was saved, read on the wall clock, at its
+			// speed. Saved by version 0.1.0: the time since it started.
 			t.running = true;
-			t.elapsedBeforeMs = std::max<qint64>(0, now.wallMs - qint64(o["startedAtWallMs"].toDouble()));
 			t.runStartSteadyMs = now.steadyMs;
+			if (o.contains("savedAtWallMs")) {
+				const qint64 since = std::max<qint64>(0, now.wallMs - qint64(o["savedAtWallMs"].toDouble()));
+				t.elapsedBeforeMs = qint64(o["elapsedMs"].toDouble()) + since * t.ratePercent / 100;
+				t.realBeforeMs = std::max<qint64>(0, qint64(o["realMs"].toDouble())) + since;
+			} else {
+				t.elapsedBeforeMs = std::max<qint64>(0, now.wallMs - qint64(o["startedAtWallMs"].toDouble()));
+				t.realBeforeMs = t.elapsedBeforeMs;
+			}
 		} else if (t.controllable() && state == QLatin1String("paused")) {
 			t.elapsedBeforeMs = qint64(o["elapsedMs"].toDouble());
+			t.realBeforeMs = std::max<qint64>(0, qint64(o["realMs"].toDouble(double(t.elapsedBeforeMs))));
 		}
 		project.timers.append(t);
 	}

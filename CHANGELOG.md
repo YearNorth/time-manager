@@ -1,5 +1,13 @@
 # Changelog
 
+## Non pubblicato / Unreleased
+
+- **Velocità**: un intervento che sfora torna nel suo tempo senza scatti per il relatore. Clic destro su un conto alla rovescia o un cronometro → Velocità, da −20% a +25% a passi del 5%. La velocità si vede solo nel pannello, in arancione accanto al tempo; resta dopo una modifica e un riavvio di OBS, torna normale con il reset. Tre nuove hotkey sul timer in onda: più veloce, più lento, velocità normale. Il log di OBS scrive il tempo mostrato e quello reale. I progetti della 0.1.0 si leggono come prima.
+
+---
+
+- **Speed**: a talk running late goes back into its slot with no jump for the speaker. Right click on a countdown or a stopwatch → Speed, from −20% to +25% in steps of 5%. The speed shows only in the panel, in orange beside the time; it stays after an edit and a restart of OBS, and goes back to normal at reset. Three new hotkeys on the timer on air: faster, slower, normal speed. The OBS log writes the time shown and the real time run. Projects from 0.1.0 read as before.
+
 ## 0.1.0 — 30 novembre 2026 · Prima versione / First release
 
 **TimeManager è gratuito e open source**, come EasyMatrix, FlyingLayers e QuickOverlay: i pacchetti si scaricano dalle release di [github.com/YearNorth/time-manager](https://github.com/YearNorth/time-manager), senza account né attivazione. Sostegno facoltativo su yearnorth.com o con Buy Me a Coffee.
