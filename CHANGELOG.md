@@ -1,6 +1,6 @@
 # Changelog
 
-## Non pubblicato / Unreleased
+## 0.2.0 — 1 dicembre 2026 · Velocità / Speed
 
 - **Velocità**: un intervento che sfora torna nel suo tempo senza scatti per il relatore. Clic destro su un conto alla rovescia o un cronometro → Velocità, da −20% a +25% a passi del 5%. La velocità si vede solo nel pannello, in arancione accanto al tempo; resta dopo una modifica e un riavvio di OBS, torna normale con il reset. Tre nuove hotkey sul timer in onda: più veloce, più lento, velocità normale. Il log di OBS scrive il tempo mostrato e quello reale. I progetti della 0.1.0 si leggono come prima.
 

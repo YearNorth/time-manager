@@ -146,7 +146,7 @@ Actions (TAKE, Clear, start, pause, ±1 minute, message) are written to the OBS 
 
 Close OBS and delete `time-manager.plugin` (macOS) or the `time-manager` folder in `plugins` (Windows). The data stays in the scene collection and comes back if you install the plugin again.
 
-## 13. Limits of version 0.1.0
+## 13. Limits of version 0.2.0
 
 - One timer on air at a time.
 - Between two different styles the elements do not fly from one position to the other: they leave and enter.
