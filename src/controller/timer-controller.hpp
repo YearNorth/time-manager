@@ -71,7 +71,7 @@ public:
 	// The same change to several timers at once (the Scaletta's selected rows), saved once.
 	void editTimers(const QStringList &ids, const std::function<void(Timer &)> &change);
 	void duplicateTimer(const QString &id);
-	void removeTimer(const QString &id); // The last timer is kept.
+	void removeTimer(const QString &id); // The last one too: the list may be empty.
 	void moveTimer(int from, int to);
 
 	// Styles: a copy of an existing one (its new id is returned), changes, removal. A removed

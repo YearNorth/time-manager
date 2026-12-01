@@ -494,6 +494,8 @@ void TimerDock::showMenu(const QPoint &at)
 	const QString id = row ? row->data(Qt::UserRole).toString() : QString();
 	QMenu menu(this);
 	menu.setStyleSheet(look::styleSheet());
+	// As QuickOverlay's: the item's commands, a new item and the Scaletta; Delete apart; the
+	// speed last, for countdown and stopwatch.
 	if (!id.isEmpty()) {
 		connect(menu.addAction(text("Menu.Edit")), &QAction::triggered, this, [this, id] { editTimer(id); });
 		connect(menu.addAction(text("Menu.Duplicate")), &QAction::triggered, controller_,
@@ -506,22 +508,6 @@ void TimerDock::showMenu(const QPoint &at)
 		down->setEnabled(index + 1 < list_->count());
 		connect(down, &QAction::triggered, controller_,
 			[c = controller_, index] { c->moveTimer(index, index + 1); });
-		// Speed, for countdown and stopwatch: real time, or faster or slower in steps of 5%.
-		const Timer *t = controller_->project().find(id);
-		if (t && t->controllable()) {
-			menu.addSeparator();
-			auto *speed = menu.addMenu(text("Menu.Speed"));
-			speed->setStyleSheet(look::styleSheet());
-			speed->setToolTipsVisible(true);
-			for (int percent = Timer::maxRatePercent; percent >= Timer::minRatePercent; percent -= Timer::rateStepPercent) {
-				Timer sample;
-				sample.ratePercent = percent;
-				auto *choice = speed->addAction(percent == 100 ? text("Menu.Speed.Normal") : speedText(sample));
-				choice->setCheckable(true);
-				choice->setChecked(t->ratePercent == percent);
-				connect(choice, &QAction::triggered, controller_, [c = controller_, id, percent] { c->setRate(id, percent); });
-			}
-		}
 	}
 	connect(menu.addAction(text("Menu.New")), &QAction::triggered, this, &TimerDock::addTimer);
 	connect(menu.addAction(text("Menu.Table")), &QAction::triggered, this, [this, id] {
@@ -531,8 +517,22 @@ void TimerDock::showMenu(const QPoint &at)
 	if (!id.isEmpty()) {
 		menu.addSeparator();
 		auto *remove = menu.addAction(text("Menu.Remove") + QStringLiteral("…")); // "…": it asks first.
-		remove->setEnabled(list_->count() > 1);
 		connect(remove, &QAction::triggered, this, [this, id] { removeTimer(id); });
+		// Real time, or faster or slower in steps of 5%.
+		const Timer *t = controller_->project().find(id);
+		if (t && t->controllable()) {
+			menu.addSeparator();
+			auto *speed = menu.addMenu(text("Menu.Speed"));
+			speed->setStyleSheet(look::styleSheet());
+			for (int percent = Timer::maxRatePercent; percent >= Timer::minRatePercent; percent -= Timer::rateStepPercent) {
+				Timer sample;
+				sample.ratePercent = percent;
+				auto *choice = speed->addAction(percent == 100 ? text("Menu.Speed.Normal") : speedText(sample));
+				choice->setCheckable(true);
+				choice->setChecked(t->ratePercent == percent);
+				connect(choice, &QAction::triggered, controller_, [c = controller_, id, percent] { c->setRate(id, percent); });
+			}
+		}
 	}
 	menu.exec(list_->viewport()->mapToGlobal(at));
 }
@@ -566,7 +566,7 @@ void TimerDock::removeTimer(const QString &id)
 	if (!controller_)
 		return;
 	const Timer *t = controller_->project().find(id);
-	if (!t || controller_->project().timers.size() <= 1)
+	if (!t)
 		return;
 	if (look::confirm(this, text("Remove.Title"), text("Remove.Text").arg(t->name), text("Common.Delete")) &&
 	    controller_)

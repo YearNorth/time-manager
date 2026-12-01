@@ -429,8 +429,7 @@ QStringList TimerTable::targetsFor(const QString &timerId) const
 void TimerTable::refreshSelection()
 {
 	table_->horizontalHeader()->viewport()->update();
-	removeRows_->setEnabled(controller_ && controller_->project().timers.size() > 1 &&
-				(!checkedTimers().isEmpty() || !timerAt(table_->currentRow()).isEmpty()));
+	removeRows_->setEnabled(controller_ && (!checkedTimers().isEmpty() || !timerAt(table_->currentRow()).isEmpty()));
 }
 
 void TimerTable::rebuild()
@@ -619,12 +618,6 @@ void TimerTable::removeRows(const QStringList &ids)
 {
 	if (ids.isEmpty() || !controller_)
 		return;
-	const auto &timers = controller_->project().timers;
-	// The last timer stays: at least one row is left.
-	if (ids.size() >= timers.size()) {
-		QMessageBox::information(this, text("Table.Title"), text("Table.KeepOne"));
-		return;
-	}
 	QString question = text("Table.RemoveRows.Confirm").arg(ids.size());
 	if (ids.size() == 1)
 		if (const Timer *t = controller_->project().find(ids.first()))
@@ -657,7 +650,6 @@ void TimerTable::showCellMenu(const QPoint &at)
 		connect(down, &QAction::triggered, controller_, [c = controller_, row] { c->moveTimer(row, row + 1); });
 		menu.addSeparator();
 		auto *remove = menu.addAction(text("Menu.Remove") + QStringLiteral("…")); // "…": it asks first.
-		remove->setEnabled(controller_->project().timers.size() > 1);
 		connect(remove, &QAction::triggered, this, [this, id] { removeRows(targetsFor(id)); });
 	}
 	menu.exec(table_->viewport()->mapToGlobal(at));

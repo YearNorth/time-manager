@@ -610,13 +610,15 @@ Project Project::fromJson(const QByteArray &json, const Now &now)
 	project.onAirId = root["onAir"].toString();
 	project.onAirStyleId = root["onAirStyle"].toString();
 	project.transition = root["transition"].toString();
-	if (project.timers.isEmpty()) {
+	// Only a project saved without timers at all (none yet) gets the default one: a list the
+	// operator emptied stays empty.
+	if (project.timers.isEmpty() && !root.contains("timers")) {
 		Timer t = defaults().timers.first();
 		t.styleId = project.styles.first().id;
 		project.timers.append(t);
 	}
 	if (!project.find(project.selectedId))
-		project.selectedId = project.timers.first().id;
+		project.selectedId = project.timers.isEmpty() ? QString() : project.timers.first().id;
 	// What was on air stays on air, unless its timer or its style is gone.
 	if (!project.find(project.onAirId) || !project.findStyle(project.onAirStyleId))
 		project.clear();

@@ -36,7 +36,7 @@ Il pannello resta aperto durante tutto lo spettacolo.
 
 - **In alto a sinistra**, sul timer selezionato: **riporta all'inizio**, **−1** e **+1** (un minuto in meno o in più, anche prima di partire e mentre corre); poi il **fumetto** del Push Message (sezione 8).
 - **In alto a destra**: Informazioni, **Scaletta** (i timer in una tabella, sezione 5) e **Stili** (l'editor, sezione 7).
-- **L'elenco dei timer**: pallino rosso su quello in onda, arancione su quello pronto. Un timer partito ha un triangolo verde se corre e due barre arancioni se è in pausa. A destra il tempo, nel suo colore. Si trascina per riordinare; doppio clic apre la sua riga nella Scaletta; clic destro per modificarlo, cambiarne la velocità (sezione 5), aprirlo nella Scaletta, duplicarlo, spostarlo, eliminarlo o aggiungere un nuovo timer. Accanto al tempo, in arancione, la velocità quando non è quella normale (+10%).
+- **L'elenco dei timer**: pallino rosso su quello in onda, arancione su quello pronto. Un timer partito ha un triangolo verde se corre e due barre arancioni se è in pausa. A destra il tempo, nel suo colore. Si trascina per riordinare; doppio clic apre la sua riga nella Scaletta; clic destro per modificarlo, duplicarlo o spostarlo, aggiungere un nuovo elemento, aprirlo nella Scaletta, eliminarlo o cambiarne la velocità (sezione 5). L'elenco può restare vuoto: allora il TAKE non ha niente da mandare in onda. Accanto al tempo, in arancione, la velocità quando non è quella normale (+10%).
 - **La riga del TAKE**, l'ultima, serve solo a mandare in onda, ed è uguale in tutti i plugin YearNorth:
   - la **transizione del TAKE** (sezione 9);
   - **TAKE** (anche ⌘+Invio su Mac, Ctrl+Invio su Windows) manda in onda il timer selezionato e lo avvia; è spento quando il timer selezionato è già in onda così com'è;
@@ -56,7 +56,7 @@ Il pannello resta aperto durante tutto lo spettacolo.
 - La **casella** seleziona la riga; quella nel titolo della colonna seleziona tutte le righe, o nessuna. Un valore dato a una riga selezionata (tipo, stile, durata, soglie, caselle, formato) vale per tutte le selezionate; il nome resta di ogni riga.
 - Le celle si modificano sul posto: doppio clic e scrivi. La durata si scrive come 5 (minuti), 5:30 o 1:05:00; l'orario di fine come 14:30. Un valore non valido viene rifiutato e la cella torna com'era.
 - Le celle che il tipo di timer non usa sono grigie.
-- In alto: **nuovo timer** dopo la riga scelta, con il suo stile, ed **elimina** le righe selezionate (con conferma; almeno un timer resta). Clic destro per nuovo, duplica, sposta ed elimina.
+- In alto: **nuovo timer** dopo la riga scelta, con il suo stile, ed **elimina** le righe selezionate (con conferma; anche l'ultimo). Clic destro per nuovo, duplica, sposta ed elimina.
 
 Le modifiche valgono subito, anche per il timer in onda.
 
@@ -146,7 +146,7 @@ Le azioni (TAKE, Clear, avvio, pausa, ±1 minuto, messaggio) sono scritte nel lo
 
 Chiudi OBS e cancella `time-manager.plugin` (macOS) o la cartella `time-manager` in `plugins` (Windows). I dati restano nella collezione di scene e tornano se reinstalli il plugin.
 
-## 13. Limiti della versione 0.2.0
+## 13. Limiti della versione 0.2.1
 
 - Un solo timer in onda alla volta.
 - Tra due stili diversi gli elementi non volano da una posizione all'altra: escono ed entrano.

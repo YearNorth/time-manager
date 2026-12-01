@@ -265,6 +265,17 @@ int main()
 		check(r.timers[0].running && r.timers[0].ratePercent == 100 && r.timers[0].display(at(0)) == QStringLiteral("04:00"),
 		      "speed json: a running timer saved by 0.1.0");
 	}
+	{
+		// A list the operator emptied stays empty: nothing selected, nothing to TAKE. A collection
+		// saved without timers at all (none yet) still gets the default one.
+		Project p = Project::defaults();
+		p.timers.clear();
+		p.selectedId.clear();
+		const Project q = Project::fromJson(p.toJson(at(0)), at(0));
+		check(q.timers.isEmpty() && q.selectedId.isEmpty() && !q.canTake(), "empty list: stays empty");
+		const Project r = Project::fromJson(R"({"version":2})", at(0));
+		check(r.timers.size() == 1 && !r.selectedId.isEmpty(), "empty list: none saved yet, the default timer");
+	}
 	check(clockText(at(0, 5000), false) == QStringLiteral("14:00") && clockText(at(0, 5000), true) == QStringLiteral("14:00:05"),
 	      "clock text");
 

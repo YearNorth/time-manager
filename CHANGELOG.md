@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1 — 1 dicembre 2026 · Correzione / Fix
+
+- Si può eliminare anche l'ultimo timer: la scaletta può restare vuota. Prima il plugin teneva sempre almeno un timer, e una collezione salvata senza timer ne riceveva uno nuovo alla riapertura.
+- Menu del clic destro sull'elenco del pannello riordinato come in QuickOverlay: Modifica…, Duplica, Sposta su, Sposta giù, Nuovo elemento…, Apri nella Scaletta; poi Elimina…; per ultima la Velocità.
+
+---
+
+- The last timer can be deleted too: the list may stay empty. Before, the plugin always kept at least one timer, and a collection saved without timers got a new one when opened again.
+- The right-click menu of the panel's list reordered as in QuickOverlay: Edit…, Duplicate, Move up, Move down, New item…, Open in the Scaletta; then Delete…; the Speed last.
+
 ## 0.2.0 — 1 dicembre 2026 · Velocità / Speed
 
 - **Velocità**: un intervento che sfora torna nel suo tempo senza scatti per il relatore. Clic destro su un conto alla rovescia o un cronometro → Velocità, da −20% a +25% a passi del 5%. La velocità si vede solo nel pannello, in arancione accanto al tempo; resta dopo una modifica e un riavvio di OBS, torna normale con il reset. Tre nuove hotkey sul timer in onda: più veloce, più lento, velocità normale. Il log di OBS scrive il tempo mostrato e quello reale. I progetti della 0.1.0 si leggono come prima.

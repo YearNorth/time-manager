@@ -242,11 +242,13 @@ void TimerController::duplicateTimer(const QString &id)
 void TimerController::removeTimer(const QString &id)
 {
 	const int i = project_.indexOf(id);
-	if (i < 0 || project_.timers.size() <= 1)
+	if (i < 0)
 		return;
 	project_.timers.removeAt(i);
+	// The next one becomes the selected one; with the last timer gone the list is empty.
 	if (project_.selectedId == id)
-		project_.selectedId = project_.timers[qMin(i, int(project_.timers.size()) - 1)].id;
+		project_.selectedId =
+			project_.timers.isEmpty() ? QString() : project_.timers[qMin(i, int(project_.timers.size()) - 1)].id;
 	// The timer on air goes off air with it.
 	const bool wasOnAir = project_.onAirId == id && project_.clear();
 	changed();

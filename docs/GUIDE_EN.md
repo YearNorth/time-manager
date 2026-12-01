@@ -36,7 +36,7 @@ The panel stays open for the whole show.
 
 - **Top left**, on the selected timer: **reset** (back to the start), **−1** and **+1** (one minute less or more, before it starts too and while it runs); then the Push Message's **bubble** (section 8).
 - **Top right**: About, **Scaletta** (the timers as a table, section 5) and **Styles** (the editor, section 7).
-- **The timer list**: red dot on the timer on air, orange on the one ready. A timer that has run has a green triangle while running and two orange bars when paused. On the right, its time in its colour. Drag to reorder; double click opens its row in the Scaletta; right click to edit it, change its speed (section 5), open it in the Scaletta, duplicate, move or delete it, or add a new timer. Beside the time, in orange, the speed when it is not the normal one (+10%).
+- **The timer list**: red dot on the timer on air, orange on the one ready. A timer that has run has a green triangle while running and two orange bars when paused. On the right, its time in its colour. Drag to reorder; double click opens its row in the Scaletta; right click to edit, duplicate or move it, add a new item, open it in the Scaletta, delete it, or change its speed (section 5). The list can be empty: TAKE then has nothing to put on air. Beside the time, in orange, the speed when it is not the normal one (+10%).
 - **The TAKE row**, the last one, is only for putting on air, and is the same in every YearNorth plugin:
   - the **TAKE transition** (section 9);
   - **TAKE** (also ⌘+Return on a Mac, Ctrl+Return on Windows) puts the selected timer on air and starts it; it is greyed when the selected timer is already on air as it is;
@@ -56,7 +56,7 @@ The panel stays open for the whole show.
 - The **box** selects the row; the one in the column's title selects every row, or none. A value given to a selected row (kind, style, duration, thresholds, boxes, format) goes to every selected row; the name stays each row's own.
 - Cells are edited in place: double click and type. A duration is typed as 5 (minutes), 5:30 or 1:05:00; an end time as 14:30. A value that is not valid is refused and the cell goes back to what it was.
 - Cells the timer's kind does not use are greyed.
-- At the top: **new timer** after the chosen row, with its style, and **delete** the selected rows (with a confirmation; at least one timer stays). Right click for new, duplicate, move and delete.
+- At the top: **new timer** after the chosen row, with its style, and **delete** the selected rows (with a confirmation; the last one too). Right click for new, duplicate, move and delete.
 
 Changes apply at once, to the timer on air too.
 
@@ -146,7 +146,7 @@ Actions (TAKE, Clear, start, pause, ±1 minute, message) are written to the OBS 
 
 Close OBS and delete `time-manager.plugin` (macOS) or the `time-manager` folder in `plugins` (Windows). The data stays in the scene collection and comes back if you install the plugin again.
 
-## 13. Limits of version 0.2.0
+## 13. Limits of version 0.2.1
 
 - One timer on air at a time.
 - Between two different styles the elements do not fly from one position to the other: they leave and enter.
