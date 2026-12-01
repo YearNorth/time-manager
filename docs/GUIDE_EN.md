@@ -34,6 +34,8 @@ Restart OBS: the panel is in **Docks → TimeManager**. The **i** button shows t
 
 The panel stays open for the whole show.
 
+![The TimeManager panel: the timer on air (red), the next one ready (orange) and the TAKE row](images/timemanager-panel.png)
+
 - **Top left**, on the selected timer: **reset** (back to the start), **−1** and **+1** (one minute less or more, before it starts too and while it runs); then the Push Message's **bubble** (section 8).
 - **Top right**: About, **Scaletta** (the timers as a table, section 5) and **Styles** (the editor, section 7).
 - **The timer list**: red dot on the timer on air, orange on the one ready. A timer that has run has a green triangle while running and two orange bars when paused. On the right, its time in its colour. Drag to reorder; double click opens its row in the Scaletta; right click to edit, duplicate or move it, add a new item, open it in the Scaletta, delete it, or change its speed (section 5). The list can be empty: TAKE then has nothing to put on air. Beside the time, in orange, the speed when it is not the normal one (+10%).
@@ -51,6 +53,8 @@ The panel stays open for the whole show.
 ## 5. Timers and the Scaletta
 
 **The Scaletta** (list icon in the panel) is the table of the event's timers, one row per talk, as QuickOverlay's Scaletta. It stays above OBS and can stay open during the show.
+
+![The Scaletta of timers](images/timemanager-rundown.png)
 
 - Drag the **number** to reorder the rows.
 - The **box** selects the row; the one in the column's title selects every row, or none. A value given to a selected row (kind, style, duration, thresholds, boxes, format) goes to every selected row; the name stays each row's own.
@@ -93,6 +97,8 @@ There is one kind of source, **TimeManager**, with no settings: it shows the tim
 It is as large as the canvas. For a speaker's monitor, the scene with the TimeManager source goes to that monitor: with an OBS projector (right click on the scene → Fullscreen Projector) or with an EasyMatrix output.
 
 ## 7. Styles and their editor
+
+![The style editor, with the preview](images/timemanager-styles.png)
 
 A style says **where and how** the source shows four elements:
 

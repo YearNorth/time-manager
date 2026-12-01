@@ -34,6 +34,8 @@ Riavvia OBS: in **Pannelli → TimeManager** trovi il pannello. Il pulsante **i*
 
 Il pannello resta aperto durante tutto lo spettacolo.
 
+![Il pannello TimeManager: il timer in onda (rosso), il prossimo pronto (arancione) e la riga del TAKE](images/timemanager-panel.png)
+
 - **In alto a sinistra**, sul timer selezionato: **riporta all'inizio**, **−1** e **+1** (un minuto in meno o in più, anche prima di partire e mentre corre); poi il **fumetto** del Push Message (sezione 8).
 - **In alto a destra**: Informazioni, **Scaletta** (i timer in una tabella, sezione 5) e **Stili** (l'editor, sezione 7).
 - **L'elenco dei timer**: pallino rosso su quello in onda, arancione su quello pronto. Un timer partito ha un triangolo verde se corre e due barre arancioni se è in pausa. A destra il tempo, nel suo colore. Si trascina per riordinare; doppio clic apre la sua riga nella Scaletta; clic destro per modificarlo, duplicarlo o spostarlo, aggiungere un nuovo elemento, aprirlo nella Scaletta, eliminarlo o cambiarne la velocità (sezione 5). L'elenco può restare vuoto: allora il TAKE non ha niente da mandare in onda. Accanto al tempo, in arancione, la velocità quando non è quella normale (+10%).
@@ -51,6 +53,8 @@ Il pannello resta aperto durante tutto lo spettacolo.
 ## 5. I timer e la Scaletta
 
 **La Scaletta** (icona dell'elenco nel pannello) è la tabella dei timer dell'evento, una riga per intervento, come la Scaletta di QuickOverlay. Resta sopra OBS e si può tenere aperta durante lo spettacolo.
+
+![La Scaletta dei timer](images/timemanager-rundown.png)
 
 - Il **numero** si trascina per riordinare le righe.
 - La **casella** seleziona la riga; quella nel titolo della colonna seleziona tutte le righe, o nessuna. Un valore dato a una riga selezionata (tipo, stile, durata, soglie, caselle, formato) vale per tutte le selezionate; il nome resta di ogni riga.
@@ -93,6 +97,8 @@ C'è un solo tipo di sorgente, **TimeManager**, senza impostazioni: mostra il ti
 È grande quanto la tela. Per un monitor del relatore la scena con la sorgente TimeManager va su quel monitor: con un proiettore di OBS (clic destro sulla scena → Proiettore a schermo intero) o con un'uscita di EasyMatrix.
 
 ## 7. Gli stili e il loro editor
+
+![L'editor degli stili, con l'anteprima](images/timemanager-styles.png)
 
 Uno stile dice **dove e come** la sorgente mostra quattro elementi:
 
