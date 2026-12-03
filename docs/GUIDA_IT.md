@@ -154,7 +154,7 @@ Le azioni (TAKE, Clear, avvio, pausa, ±1 minuto, messaggio) sono scritte nel lo
 
 Chiudi OBS e cancella `time-manager.plugin` (macOS) o la cartella `time-manager` in `plugins` (Windows). I dati restano nella collezione di scene e tornano se reinstalli il plugin.
 
-## 13. Limiti della versione 1.1.0
+## 13. Limiti della versione 1.1.1
 
 - Un solo timer in onda alla volta.
 - Tra due stili diversi gli elementi non volano da una posizione all'altra: escono ed entrano.

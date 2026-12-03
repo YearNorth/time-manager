@@ -3,7 +3,7 @@
 # Same build as EasyMatrix and QuickOverlay: no Xcode, no plugin template. macOS arm64 links to the
 # OBS.app installed on this Mac; Windows x64/ARM64 is cross-compiled with clang-cl (cmake/*-clang-cl.cmake).
 cmake_minimum_required(VERSION 3.24)
-project(time-manager VERSION 1.1.0 LANGUAGES CXX)
+project(time-manager VERSION 1.1.1 LANGUAGES CXX)
 # The OBS release this plugin is built and verified against (same as EasyMatrix).
 set(TIMEMANAGER_TESTED_OBS "33.0.1")
 
@@ -63,7 +63,8 @@ file(GLOB TIMEMANAGER_LOCALES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/dat
 # Timers, message and their saved format: QtCore only, no OBS, with tests of their own.
 add_library(tm-model STATIC
   src/model/timer.cpp src/model/timer.hpp
-  src/model/integration.cpp src/model/integration.hpp)
+  src/model/integration.cpp src/model/integration.hpp
+  src/model/locale-text.cpp src/model/locale-text.hpp)
 target_include_directories(tm-model PUBLIC src)
 target_link_libraries(tm-model PUBLIC Qt6::Core)
 
@@ -77,6 +78,7 @@ add_library(time-manager MODULE
   src/obs/channel-renderer.cpp src/obs/channel-renderer.hpp
   src/obs/integration.cpp src/obs/integration.hpp
   src/obs/remote.cpp src/obs/remote.hpp lib/obs-websocket-api.h
+  src/obs/locale.cpp
   src/ui/about.cpp src/ui/about.hpp
   src/ui/look.cpp src/ui/look.hpp
   src/surface/render-surface.cpp src/surface/render-surface.hpp
@@ -86,6 +88,10 @@ add_library(time-manager MODULE
   src/ui/timer-table.cpp src/ui/timer-table.hpp
   src/ui/timer-dock.cpp src/ui/timer-dock.hpp)
 target_include_directories(time-manager PRIVATE src lib)
+# The words the user reads, built into the plugin (src/obs/locale.cpp): right whatever folder OBS
+# loads it from. data/locale is still installed beside it, as before.
+qt_add_resources(time-manager time-manager-locale PREFIX "/time-manager/locale"
+  BASE "${CMAKE_CURRENT_SOURCE_DIR}/data/locale" FILES ${TIMEMANAGER_LOCALES})
 target_link_libraries(time-manager PRIVATE tm-model OBS::libobs OBS::obs-frontend-api Qt6::Core Qt6::Gui Qt6::Widgets)
 target_compile_definitions(time-manager PRIVATE QT_NO_KEYWORDS
   TIMEMANAGER_VERSION="${PROJECT_VERSION}" TIMEMANAGER_TESTED_OBS="${TIMEMANAGER_TESTED_OBS}")
@@ -128,9 +134,10 @@ endforeach()
 option(TIMEMANAGER_BUILD_TESTS "Build the tests" ON)
 if(TIMEMANAGER_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
   enable_testing()
-  foreach(_test timer integration)
+  foreach(_test timer integration locale)
     add_executable(tm-${_test}-tests tests/${_test}-tests.cpp)
     target_link_libraries(tm-${_test}-tests PRIVATE tm-model)
+    target_compile_definitions(tm-${_test}-tests PRIVATE TIMEMANAGER_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME ${_test} COMMAND tm-${_test}-tests)
   endforeach()
 endif()

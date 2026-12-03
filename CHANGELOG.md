@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 — 3 dicembre 2026 · Correzione / Fix
+
+- **Testi giusti in ogni installazione**: le parole del pannello, in italiano e in inglese, sono dentro il plugin, come in EasyMatrix. Prima OBS le leggeva dalla cartella `data` del plugin e, quando non la trovava accanto alla DLL che aveva caricato, il pannello mostrava le chiavi («TimeManager.DockTitle», «Dock.Take», «Timer.DefaultName») al posto dei testi. Con una lingua di OBS diversa dall'italiano e dall'inglese il pannello è in inglese, e ogni testo mancante in una lingua compare in inglese.
+
+---
+
+- **Right words in every install**: the panel's words, in Italian and English, are built into the plugin, as in EasyMatrix. Before, OBS read them from the plugin's `data` folder and, when it did not find it beside the DLL it had loaded, the panel showed the keys ("TimeManager.DockTitle", "Dock.Take", "Timer.DefaultName") instead of the words. With an OBS language other than Italian and English the panel is in English, and any word missing in a language shows in English.
+
 ## 1.1.0 — 3 dicembre 2026 · Comandi da remoto / Remote commands
 
 - **Comandi da remoto via obs-websocket** (quello di OBS, nessuna porta nuova): il vendor `TimeManager` offre `GetVersion`, `GetState`, `Prepare`, `Take`, `Clear`, `Start`, `Pause`, `Reset`, `Adjust`, `SetRate` e `SetMessage`, e l'evento `StateChanged` con lo stato completo, al massimo uno ogni 100 ms. Ogni richiesta fa quello che fa il clic nel pannello. Dettagli in `docs/INTEGRATION.md`. Chi ha la password di obs-websocket può mandare in onda i timer.
