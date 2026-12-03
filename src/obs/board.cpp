@@ -40,6 +40,15 @@ Now now()
 	return n;
 }
 
+qint64 steadyToWallMs()
+{
+	static const qint64 offset = [] {
+		const Now n = now();
+		return n.wallMs - n.steadyMs;
+	}();
+	return offset;
+}
+
 void publish(const Project &project)
 {
 	std::lock_guard<std::mutex> lock(mutex);

@@ -142,6 +142,8 @@ With **EasyMatrix** the timer goes only to the outputs whose scene contains the 
 
 In **Settings → Hotkeys** you find "TimeManager: TAKE", "Clear", "start or pause", "back to the start", "+1 minute", "-1 minute", "next timer", "previous timer", "show or hide the message", "5% faster", "5% slower" and "normal speed". "Start or pause" and the three speed hotkeys act on the timer on air, as the button beside TAKE; the others, but TAKE and Clear, on the selected timer. They are saved with the scene collection; a Stream Deck uses them through OBS's hotkeys.
 
+**Remote control (obs-websocket).** Bitfocus Companion, a script or a control panel can drive TimeManager through **obs-websocket**, which comes with OBS (Tools → WebSocket Server Settings): select a timer, TAKE, Clear, start, pause, back to the start, minutes, speed and the message, and read what is ready and on air. The requests and the event are in [INTEGRATION.md](INTEGRATION.md). **Whoever has the obs-websocket password can put timers on air and send messages to the speaker**: keep the password, and use obs-websocket on a trusted network only. With the WebSocket server off nothing reaches TimeManager from outside.
+
 ## 11. Where the data is
 
 Timers, styles, message, the timer on air and hotkeys are saved **in the OBS scene collection**, right after every change. A running timer is saved with the time it shows, its speed and when: if OBS closes or crashes, when it opens again the timer is still running and shows the right time. To back up, export the collection (Scene Collection → Export).
@@ -152,11 +154,11 @@ Actions (TAKE, Clear, start, pause, ±1 minute, message) are written to the OBS 
 
 Close OBS and delete `time-manager.plugin` (macOS) or the `time-manager` folder in `plugins` (Windows). The data stays in the scene collection and comes back if you install the plugin again.
 
-## 13. Limits of version 1.0.0
+## 13. Limits of version 1.1.0
 
 - One timer on air at a time.
 - Between two different styles the elements do not fly from one position to the other: they leave and enter.
-- No obs-websocket commands and no phone control: use the panel and the hotkeys.
+- No phone control of its own: use the panel, the hotkeys or a remote control through obs-websocket (section 10).
 - The interface for EasyMatrix's presets is there, but EasyMatrix does not use it yet: timers in presets will come with an EasyMatrix update. No link with MultiMonitor.
 - Durations go up to 23:59:59; "Until a time of day" uses the time of day only, not the date.
 - Texts are drawn by TimeManager with the fonts installed on the system: the same font may look slightly different on macOS and Windows.

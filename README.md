@@ -14,6 +14,7 @@ Timers, countdowns and clocks for live events, inside OBS Studio: the speaker's 
 - **Steady time**: timers run on the system's monotonic clock and are saved with the scene collection, so a timer keeps running at the right time after OBS restarts.
 - **Speed**: bring a talk running late back into its slot, from −20% to +25% in steps of 5%. The speaker sees no jump; only the panel shows the speed.
 - **OBS hotkeys** for TAKE, Clear, start/pause, reset, ±1 minute, speed, next and previous timer, and the message.
+- **Remote control** through obs-websocket, which comes with OBS: Bitfocus Companion or a script can select, TAKE, Clear, start, pause, change and read the timers ([requests and event](docs/INTEGRATION.md#remote-control-obs-websocket)). Whoever has the obs-websocket password can put timers on air.
 - Works on its own; with [EasyMatrix](https://github.com/YearNorth/easy-matrix) the speaker's monitor is just one of its outputs, and an [interface](docs/INTEGRATION.md) lets EasyMatrix's presets put a timer on air with their TAKE.
 
 Requires OBS Studio 33.0.1 on macOS (Apple Silicon) or Windows (x64, or ARM64 with native ARM64 OBS).

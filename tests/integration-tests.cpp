@@ -50,6 +50,36 @@ int main()
 		check(timers[0].toObject().value("running").toBool(), "state: the timer that runs");
 	}
 	{
+		// The time, for a remote panel: speed, limits and run, with the wall time the run started
+		// at; the message; OBS's clock only when asked. The same state gives the same text.
+		Project q = Project::defaults();
+		Timer &t = q.timers.first();
+		t.durationMs = 600000;
+		t.start(Now{5000, 0, 0});
+		t.setRate(110, Now{65000, 0, 0}); // 60 s at 100%: 60 s shown before this run.
+		q.message = {QStringLiteral("Wrap up"), true};
+		const qint64 offset = 1795788000000LL; // wall = steady + offset
+		const auto root = QJsonDocument::fromJson(integration::stateJson(q, offset, offset + 70000)).object();
+		const auto o = root.value("timers").toArray().first().toObject();
+		check(o.value("rate").toInt() == 110 && o.value("durationMs").toDouble() == 600000 &&
+			      o.value("elapsedMs").toDouble() == 60000 && o.value("runningSinceMs").toDouble() == double(offset + 65000),
+		      "state: speed, duration, elapsed before the run and when the run started");
+		check(o.value("overtime").toBool() && o.value("warningMs").toDouble() == double(t.warningMs) &&
+			      o.contains("dangerMs"),
+		      "state: over time and thresholds of a countdown");
+		check(root.value("message").toObject().value("text").toString() == "Wrap up" &&
+			      root.value("message").toObject().value("visible").toBool(),
+		      "state: the message and whether it shows");
+		check(root.value("nowMs").toDouble() == double(offset + 70000), "state: OBS's clock when asked");
+		check(!QJsonDocument::fromJson(integration::stateJson(q, offset)).object().contains("nowMs") &&
+			      integration::stateJson(q, offset) == integration::stateJson(q, offset),
+		      "state: without the clock, the same state gives the same text");
+		// What a client works out at OBS's 70 s: 60 s + 5 s at 110% = 65.5 s gone.
+		const double shown = o.value("elapsedMs").toDouble() +
+				     (root.value("nowMs").toDouble() - o.value("runningSinceMs").toDouble()) * 110 / 100;
+		check(qint64(shown) == t.elapsedMs(Now{70000, 0, 0}), "state: the client's time is the panel's");
+	}
+	{
 		Project q = Project::defaults();
 		q.selectedId = QStringLiteral("gone");
 		const auto root = QJsonDocument::fromJson(integration::stateJson(q)).object();

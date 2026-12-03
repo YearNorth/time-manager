@@ -28,6 +28,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include "obs/channel-renderer.hpp"
 #include "obs/element-source.hpp"
 #include "obs/integration.hpp"
+#include "obs/remote.hpp"
 #include "obs/timer-source.hpp"
 #include "ui/timer-dock.hpp"
 
@@ -141,6 +142,9 @@ void on_frontend_event(enum obs_frontend_event event, void *)
 	if (dock && transitions)
 		dock->refreshTransition();
 	if (event == OBS_FRONTEND_EVENT_EXIT) {
+		// First: no remote request may reach the panel from now on, while obs-websocket is
+		// still loaded (it goes at module unload, maybe before this plugin).
+		timemanager::remote::shutdown(true);
 		if (dock)
 			dock->shutdown();
 		if (renderer)
@@ -193,6 +197,8 @@ bool obs_module_load(void)
 	});
 	// For EasyMatrix's presets (docs/INTEGRATION.md); without EasyMatrix no one calls it.
 	timemanager::integration::install(controller);
+	// For remote controls on obs-websocket (docs/INTEGRATION.md); registered at post load.
+	timemanager::remote::install(controller);
 	obs_frontend_add_save_callback(on_save_load, nullptr);
 	obs_frontend_add_event_callback(on_frontend_event, nullptr);
 	registered = true;
@@ -200,8 +206,15 @@ bool obs_module_load(void)
 	return true;
 }
 
+// obs-websocket's vendors are registered only here, once every module is loaded (its header says so).
+void obs_module_post_load(void)
+{
+	timemanager::remote::registerVendor();
+}
+
 void obs_module_unload(void)
 {
+	timemanager::remote::shutdown(false); // Normally done at EXIT, with obs-websocket still there.
 	if (registered) {
 		obs_frontend_remove_save_callback(on_save_load, nullptr);
 		obs_frontend_remove_event_callback(on_frontend_event, nullptr);

@@ -4,6 +4,7 @@
 #include "obs/integration.hpp"
 #include "controller/timer-controller.hpp"
 #include "model/integration.hpp"
+#include "obs/board.hpp"
 
 #include <obs.h>
 
@@ -40,7 +41,9 @@ void apiCall(void *, calldata_t *call)
 void stateCall(void *, calldata_t *call)
 {
 	QByteArray json;
-	onTimersThread([&json](TimerController *c) { json = stateJson(c->project()); });
+	onTimersThread([&json](TimerController *c) {
+		json = stateJson(c->project(), board::steadyToWallMs(), board::now().wallMs);
+	});
 	calldata_set_string(call, "json", json.constData());
 }
 
@@ -76,7 +79,8 @@ void announce()
 {
 	if (!target)
 		return;
-	const QByteArray state = stateJson(target->project());
+	// Without OBS's clock: only a real change is announced.
+	const QByteArray state = stateJson(target->project(), board::steadyToWallMs());
 	if (state == lastState)
 		return;
 	lastState = state;

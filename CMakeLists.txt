@@ -3,7 +3,7 @@
 # Same build as EasyMatrix and QuickOverlay: no Xcode, no plugin template. macOS arm64 links to the
 # OBS.app installed on this Mac; Windows x64/ARM64 is cross-compiled with clang-cl (cmake/*-clang-cl.cmake).
 cmake_minimum_required(VERSION 3.24)
-project(time-manager VERSION 1.0.0 LANGUAGES CXX)
+project(time-manager VERSION 1.1.0 LANGUAGES CXX)
 # The OBS release this plugin is built and verified against (same as EasyMatrix).
 set(TIMEMANAGER_TESTED_OBS "33.0.1")
 
@@ -76,6 +76,7 @@ add_library(time-manager MODULE
   src/obs/element-scene.cpp src/obs/element-scene.hpp
   src/obs/channel-renderer.cpp src/obs/channel-renderer.hpp
   src/obs/integration.cpp src/obs/integration.hpp
+  src/obs/remote.cpp src/obs/remote.hpp lib/obs-websocket-api.h
   src/ui/about.cpp src/ui/about.hpp
   src/ui/look.cpp src/ui/look.hpp
   src/surface/render-surface.cpp src/surface/render-surface.hpp
@@ -84,7 +85,7 @@ add_library(time-manager MODULE
   src/ui/timer-dialog.cpp src/ui/timer-dialog.hpp
   src/ui/timer-table.cpp src/ui/timer-table.hpp
   src/ui/timer-dock.cpp src/ui/timer-dock.hpp)
-target_include_directories(time-manager PRIVATE src)
+target_include_directories(time-manager PRIVATE src lib)
 target_link_libraries(time-manager PRIVATE tm-model OBS::libobs OBS::obs-frontend-api Qt6::Core Qt6::Gui Qt6::Widgets)
 target_compile_definitions(time-manager PRIVATE QT_NO_KEYWORDS
   TIMEMANAGER_VERSION="${PROJECT_VERSION}" TIMEMANAGER_TESTED_OBS="${TIMEMANAGER_TESTED_OBS}")

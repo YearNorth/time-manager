@@ -13,6 +13,9 @@ namespace timemanager::board {
 
 // The clocks now: steady, wall and local offset.
 Now now();
+// The wall clock minus the steady one, read once per session: a run's start on the wall clock is
+// the same every time it is asked, for the state the other plugins and remote clients read.
+qint64 steadyToWallMs();
 
 void publish(const Project &project);
 

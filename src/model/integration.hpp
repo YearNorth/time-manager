@@ -15,8 +15,12 @@ namespace timemanager::integration {
 // Raised only when a call or a field changes meaning; new fields keep the version.
 constexpr int apiVersion = 1;
 
-// {"api":1,"ready":"<id>","onAir":"<id>","timers":[{"id","name","kind","style","running"}…]}, in
-// the panel's order.
-QByteArray stateJson(const Project &project);
+// {"api":1,"ready":"<id>","onAir":"<id>","timers":[{"id","name","kind","style","running"…}…],
+// "message":{…}}, in the panel's order. Each timer also carries what a remote panel needs to show
+// its time without asking again (docs/INTEGRATION.md): its speed, limits and run, with the wall
+// time the current run started at. steadyToWallMs turns the steady clock into the wall clock; it
+// is fixed for a session, so the same state always gives the same text. nowWallMs, when not 0,
+// adds "nowMs", OBS's wall clock at that moment, for a client whose clock differs.
+QByteArray stateJson(const Project &project, qint64 steadyToWallMs = 0, qint64 nowWallMs = 0);
 
 } // namespace timemanager::integration
