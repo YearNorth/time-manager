@@ -9,7 +9,7 @@ Timers, countdowns and clocks for live events, inside OBS Studio: the speaker's 
 - **Timers**: countdown, stopwatch, countdown to a time of day ("until 14:30") and clock. Amber at the warning, red near the end, and counting over time (-00:12) if you want.
 - **TAKE and Clear**: the selected timer is ready; TAKE puts it on air and starts it. Changing the selection never changes what is on air. The TAKE's transition is the Program's (Follow Program) or one of OBS's for TimeManager only, [FlyingLayers](https://github.com/YearNorth/flying-layers) included; the duration is OBS's.
 - **Styles**: where and how the source shows the time, the timer's name, the message and the clock, placed with the mouse in an editor with a preview drawn by OBS. One style per timer; two presets, *Speaker* (full screen, for the stage monitor) and *Corner* (small, for the stream).
-- **Scaletta**: the event's timers as a table, one row per talk, edited in place; a value given to the selected rows goes to all of them.
+- **Rundown**: the event's timers as a table, one row per talk, edited in place; a value given to the selected rows goes to all of them.
 - **Push Message**: a message to the speaker, from the bubble at the top of the panel, shown and hidden with a fade.
 - **Steady time**: timers run on the system's monotonic clock and are saved with the scene collection, so a timer keeps running at the right time after OBS restarts.
 - **Speed**: bring a talk running late back into its slot, from −20% to +25% in steps of 5%. The speaker sees no jump; only the panel shows the speed.
@@ -44,7 +44,7 @@ Restart OBS and open **Docks → TimeManager**.
 ## Usage
 
 1. Add the **TimeManager** source (Sources → + → TimeManager) to the scenes where the timer belongs: the speaker's monitor, the stream. It is as large as the canvas and transparent where nothing is drawn.
-2. Open the **Scaletta** from the dock (list icon) and add your timers, one row per talk: name, kind, style, duration, warning times.
+2. Open the **Rundown** from the dock (list icon) and add your timers, one row per talk: name, kind, style, duration, warning times.
 3. Select a timer: it is ready (orange dot). Press **TAKE**: it goes on air (red dot) and starts. **Clear** takes it off air.
 4. For a **Push Message** to the speaker press the **bubble** at the top, type and press Return or the **eye**: it goes on air and the bubble stays red; a click on the eye takes it away.
 5. Change where things are in the **style editor** (layers icon).
@@ -53,8 +53,8 @@ The full guide is in [English](docs/GUIDE_EN.md) and [Italian](docs/GUIDA_IT.md)
 
 | Dock | What it does |
 | --- | --- |
-| i, Scaletta, Styles (top right) | About; the timers as a table; the style editor |
-| Timer list | Red dot on air, orange dot ready; a play or pause mark once a timer has run. Drag to reorder, double click for its row in the Scaletta, right click to add, edit, duplicate or delete |
+| i, Rundown, Styles (top right) | About; the timers as a table; the style editor |
+| Timer list | Red dot on air, orange dot ready; a play or pause mark once a timer has run. Drag to reorder, double click for its row in the Rundown, right click to add, edit, duplicate or delete |
 | Reset, −1, +1 (top left) | Back to the start, one minute less or more, on the selected timer |
 | Transition | The TAKE's transition: Follow Program or one of OBS's |
 | **TAKE** | Puts the selected timer on air and starts it (⌘/Ctrl+Return); a thin bar follows the transition |

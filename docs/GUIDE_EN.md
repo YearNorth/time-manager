@@ -25,7 +25,7 @@ Restart OBS: the panel is in **Docks → TimeManager**. The **i** button shows t
 ## 3. Your first timer in two minutes
 
 1. In the scene of the speaker's monitor (or of the stream) add the **TimeManager** source (Sources → + → TimeManager). Put it above the other sources: it is as large as the canvas and transparent where it draws nothing.
-2. The panel already has a five-minute timer, "Talk". Double click it to open it in the **Scaletta** and change its name and duration.
+2. The panel already has a five-minute timer, "Talk". Double click it to open it in the **Rundown** and change its name and duration.
 3. The selected timer has an orange dot: it is **ready**.
 4. Press **TAKE**: the timer comes in with OBS's transition, starts, and the dot turns red (**on air**).
 5. Press **Clear** to take it off air.
@@ -37,8 +37,8 @@ The panel stays open for the whole show.
 ![The TimeManager panel: the timer on air (red), the next one ready (orange) and the TAKE row](images/timemanager-panel.png)
 
 - **Top left**, on the selected timer: **reset** (back to the start), **−1** and **+1** (one minute less or more, before it starts too and while it runs); then the Push Message's **bubble** (section 8).
-- **Top right**: About, **Scaletta** (the timers as a table, section 5) and **Styles** (the editor, section 7).
-- **The timer list**: red dot on the timer on air, orange on the one ready. A timer that has run has a green triangle while running and two orange bars when paused. On the right, its time in its colour. Drag to reorder; double click opens its row in the Scaletta; right click to edit, duplicate or move it, add a new item, open it in the Scaletta, delete it, or change its speed (section 5). The list can be empty: TAKE then has nothing to put on air. Beside the time, in orange, the speed when it is not the normal one (+10%).
+- **Top right**: About, **Rundown** (the timers as a table, section 5) and **Styles** (the editor, section 7).
+- **The timer list**: red dot on the timer on air, orange on the one ready. A timer that has run has a green triangle while running and two orange bars when paused. On the right, its time in its colour. Drag to reorder; double click opens its row in the Rundown; right click to edit, duplicate or move it, add a new item, open it in the Rundown, delete it, or change its speed (section 5). The list can be empty: TAKE then has nothing to put on air. Beside the time, in orange, the speed when it is not the normal one (+10%).
 - **The TAKE row**, the last one, is only for putting on air, and is the same in every YearNorth plugin:
   - the **TAKE transition** (section 9);
   - **TAKE** (also ⌘+Return on a Mac, Ctrl+Return on Windows) puts the selected timer on air and starts it; it is greyed when the selected timer is already on air as it is;
@@ -50,11 +50,11 @@ The panel stays open for the whole show.
 
 **TAKE on the timer on air.** If you change the style of the timer on air, TAKE puts it on air again in the new style, with a transition and without restarting it.
 
-## 5. Timers and the Scaletta
+## 5. Timers and the Rundown
 
-**The Scaletta** (list icon in the panel) is the table of the event's timers, one row per talk, as QuickOverlay's Scaletta. It stays above OBS and can stay open during the show.
+**The Rundown** (list icon in the panel) is the table of the event's timers, one row per talk, as QuickOverlay's Rundown. It stays above OBS and can stay open during the show.
 
-![The Scaletta of timers](images/timemanager-rundown.png)
+![The Rundown of timers](images/timemanager-rundown.png)
 
 - Drag the **number** to reorder the rows.
 - The **box** selects the row; the one in the column's title selects every row, or none. A value given to a selected row (kind, style, duration, thresholds, boxes, format) goes to every selected row; the name stays each row's own.
@@ -92,7 +92,14 @@ Changing the duration, the thresholds or the format of a running timer does not 
 
 ## 6. The TimeManager source
 
-There is one kind of source, **TimeManager**, with no settings: it shows the timer on air, in its style. Put it in every scene that needs it; they all show the same timer.
+There is one kind of source, **TimeManager**: it shows the timer on air. Put it in every scene that needs it; they all show the same timer, and it enters and leaves with the same TAKE and the same Clear.
+
+The source's properties (double click) have **Style**:
+
+- **Follow Rundown** (default): each timer's own style, as in earlier versions.
+- **One of the styles**: this source shows every timer in that style, whatever timer goes on air. So the same timer can be large on the speaker's monitor and small in the stream, with one TAKE.
+
+If the chosen style is deleted, the source goes back to each timer's own style, and the properties show "Deleted style".
 
 It is as large as the canvas. For a speaker's monitor, the scene with the TimeManager source goes to that monitor: with an OBS projector (right click on the scene → Fullscreen Projector) or with an EasyMatrix output.
 
@@ -154,7 +161,7 @@ Actions (TAKE, Clear, start, pause, ±1 minute, message) are written to the OBS 
 
 Close OBS and delete `time-manager.plugin` (macOS) or the `time-manager` folder in `plugins` (Windows). The data stays in the scene collection and comes back if you install the plugin again.
 
-## 13. Limits of version 1.1.1
+## 13. Limits of version 1.2.0
 
 - One timer on air at a time.
 - Between two different styles the elements do not fly from one position to the other: they leave and enter.

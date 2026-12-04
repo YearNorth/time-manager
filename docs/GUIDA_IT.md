@@ -92,7 +92,14 @@ Cambiare durata, soglie o formato di un timer che corre non lo ferma: la nuova d
 
 ## 6. La sorgente TimeManager
 
-C'è un solo tipo di sorgente, **TimeManager**, senza impostazioni: mostra il timer in onda, nel suo stile. Mettila in tutte le scene dove serve; tutte mostrano lo stesso timer.
+C'è un solo tipo di sorgente, **TimeManager**: mostra il timer in onda. Mettila in tutte le scene dove serve; tutte mostrano lo stesso timer, entrano ed escono con lo stesso TAKE e lo stesso Clear.
+
+Nelle proprietà della sorgente (doppio clic) c'è **Stile**:
+
+- **Follow Rundown** (predefinito): lo stile di ogni timer, come nelle versioni precedenti.
+- **Uno degli stili**: questa sorgente mostra ogni timer in quello stile, qualunque timer vada in onda. Così lo stesso timer può essere grande sul monitor del relatore e piccolo nello streaming, con un solo TAKE.
+
+Se lo stile scelto viene eliminato, la sorgente torna a mostrare lo stile di ogni timer e nelle proprietà compare «Stile eliminato».
 
 È grande quanto la tela. Per un monitor del relatore la scena con la sorgente TimeManager va su quel monitor: con un proiettore di OBS (clic destro sulla scena → Proiettore a schermo intero) o con un'uscita di EasyMatrix.
 
@@ -154,7 +161,7 @@ Le azioni (TAKE, Clear, avvio, pausa, ±1 minuto, messaggio) sono scritte nel lo
 
 Chiudi OBS e cancella `time-manager.plugin` (macOS) o la cartella `time-manager` in `plugins` (Windows). I dati restano nella collezione di scene e tornano se reinstalli il plugin.
 
-## 13. Limiti della versione 1.1.1
+## 13. Limiti della versione 1.2.0
 
 - Un solo timer in onda alla volta.
 - Tra due stili diversi gli elementi non volano da una posizione all'altra: escono ed entrano.

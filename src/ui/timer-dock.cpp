@@ -2,7 +2,7 @@
 // Copyright (C) 2026 YearNorth
 #include "ui/timer-dock.hpp"
 #include "controller/timer-controller.hpp"
-#include "obs/channel-renderer.hpp"
+#include "obs/channel-hub.hpp"
 #include "ui/about.hpp"
 #include "ui/look.hpp"
 #include "ui/style-editor.hpp"
@@ -603,11 +603,11 @@ void TimerDock::showEditor()
 	editor_->show();
 }
 
-void TimerDock::setRenderer(ChannelRenderer *renderer)
+void TimerDock::setRenderer(ChannelHub *renderer)
 {
 	renderer_ = renderer;
 	if (renderer)
-		connect(renderer, &ChannelRenderer::transitionStarted, progressTimer_, [this] { progressTimer_->start(); });
+		connect(renderer, &ChannelHub::transitionStarted, progressTimer_, [this] { progressTimer_->start(); });
 }
 
 void TimerDock::refreshTransition()

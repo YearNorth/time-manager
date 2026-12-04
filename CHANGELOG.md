@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 — 4 dicembre 2026 · Stile nella sorgente / Style in the source
+
+- **Stile nelle proprietà della sorgente**: «Follow Rundown» (predefinito, come prima) oppure uno degli stili. Una sorgente con uno stile mostra ogni timer in quello stile: lo stesso timer può essere grande sul monitor del relatore e piccolo nello streaming, con un solo TAKE. Ogni stile scelto da una sorgente ha un suo canale, mosso dallo stesso TAKE e dallo stesso Clear; se lo stile viene eliminato la sorgente torna allo stile di ogni timer.
+- In inglese la tabella dei timer si chiama **Rundown** (prima «Scaletta»), come in QuickOverlay. L'italiano non cambia.
+- Provato in OBS sul Mac; i pacchetti Windows hanno solo la verifica statica, non sono ancora provati su un PC.
+
+---
+
+- **Style in the source's properties**: "Follow Rundown" (default, as before) or one of the styles. A source with a style shows every timer in that style: the same timer can be large on the speaker's monitor and small in the stream, with one TAKE. Each style chosen by a source has a channel of its own, moved by the same TAKE and the same Clear; if the style is deleted the source goes back to each timer's own style.
+- In English the timers' table is called **Rundown** (before, "Scaletta"), as in QuickOverlay. Italian does not change.
+- Tried in OBS on the Mac; the Windows packages have only the static check, they are not tried on a PC yet.
+
 ## 1.1.1 — 3 dicembre 2026 · Correzione / Fix
 
 - **Testi giusti in ogni installazione**: le parole del pannello, in italiano e in inglese, sono dentro il plugin, come in EasyMatrix. Prima OBS le leggeva dalla cartella `data` del plugin e, quando non la trovava accanto alla DLL che aveva caricato, il pannello mostrava le chiavi («TimeManager.DockTitle», «Dock.Take», «Timer.DefaultName») al posto dei testi. Con una lingua di OBS diversa dall'italiano e dall'inglese il pannello è in inglese, e ogni testo mancante in una lingua compare in inglese.

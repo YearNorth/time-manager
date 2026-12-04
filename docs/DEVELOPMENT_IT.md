@@ -77,7 +77,7 @@ Pacchetti: `python3 scripts/package-release.py` (in `release/<versione>/`, con `
 - `src/plugin-main.cpp`: caricamento del modulo, pannello, hotkey, salvataggio nella collezione, eventi di OBS
 - `src/model/`: timer, stili, messaggio, in onda e il loro JSON. Solo QtCore, testato
 - `src/controller/`: il controller sul thread di Qt
-- `src/obs/`: stato condiviso, sorgente elemento, scene degli elementi, canale, sorgente TimeManager
+- `src/obs/`: stato condiviso, sorgente elemento, scene degli elementi, canale (`channel-renderer.cpp`), canali per stile (`channel-hub.cpp`: dalla 1.2.0 uno per ogni stile scelto nelle proprietà di una sorgente TimeManager, oltre a quello «Follow Rundown», tutti mossi dallo stesso TAKE e Clear), sorgente TimeManager (`timer-source.cpp`)
 - `src/surface/`: superficie `obs_display` (da QuickOverlay)
 - `src/ui/`: stile e icone, pannello, Scaletta, finestra del timer, editor degli stili e la sua anteprima
 - `tests/`: test del modello (`ctest --test-dir build-release-mac`)

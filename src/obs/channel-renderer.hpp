@@ -11,6 +11,10 @@
 // or when the chosen one is gone. A Fade when it cannot be copied. OBS's duration, read at every
 // TAKE. With FlyingLayers the message and the clock, the same source in A and B, stay still, and
 // the rest enters and leaves with its effects.
+//
+// Since 1.2.0 there is one channel per style the TimeManager sources ask for (channel-hub.hpp): the
+// Rundown's, with an empty style key, shows the timer in its own style; another shows it in the
+// style of its key, whatever the timer's. All are moved by the same TAKE and Clear.
 #pragma once
 
 #include "obs/element-scene.hpp"
@@ -29,7 +33,8 @@ class ChannelRenderer : public QObject {
 	Q_OBJECT
 
 public:
-	explicit ChannelRenderer(TimerController *controller, QObject *parent = nullptr);
+	ChannelRenderer(TimerController *controller, const QString &styleKey, QObject *parent = nullptr);
+	const QString &styleKey() const { return styleKey_; }
 	~ChannelRenderer() override;
 
 	// What is on air changed: a transition to it, or with cut a change at once (a collection read).
@@ -72,6 +77,7 @@ private:
 	void clearSlot(Slot &slot);
 
 	QPointer<TimerController> controller_;
+	QString styleKey_; // Empty: the Rundown's channel.
 	obs_scene_t *empty_ = nullptr;
 	Slot a_;
 	Slot b_;

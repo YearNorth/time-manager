@@ -14,9 +14,10 @@ namespace {
 constexpr const char *transitionName = "TimeManager transition";
 } // namespace
 
-ChannelRenderer::ChannelRenderer(TimerController *controller, QObject *parent)
+ChannelRenderer::ChannelRenderer(TimerController *controller, const QString &styleKey, QObject *parent)
 	: QObject(parent),
-	  controller_(controller)
+	  controller_(controller),
+	  styleKey_(styleKey)
 {
 	// As EasyMatrix: a private transition never ends by itself (libobs waits for its audio, which
 	// only OBS's mixer moves on), so its end is read from its time.
@@ -44,7 +45,7 @@ bool ChannelRenderer::ensure()
 		obs_transition_set_size(transition_, video.base_width, video.base_height);
 	destination_ = obs_scene_get_source(empty_);
 	obs_transition_set(transition_, destination_);
-	timersource::setTransition(transition_);
+	timersource::setTransition(styleKey_, transition_);
 	return true;
 }
 
@@ -177,7 +178,7 @@ void ChannelRenderer::followTransition()
 	obs_transition_set(t, destination_);
 	obs_source_t *old = transition_;
 	transition_ = t;
-	timersource::setTransition(transition_);
+	timersource::setTransition(styleKey_, transition_);
 	obs_transition_clear(old);
 	obs_source_release(old);
 }
@@ -192,14 +193,17 @@ void ChannelRenderer::showOnAir(bool cut)
 	const Project &project = controller_->project();
 	if (project.onAirId.isEmpty()) {
 		transitionTo(obs_scene_get_source(empty_), cut);
-		blog(LOG_INFO, "[time-manager] clear");
+		if (styleKey_.isEmpty())
+			blog(LOG_INFO, "[time-manager] clear");
 		return;
 	}
+	// The channel's own style while it exists; the one the timer went on air with otherwise.
+	const QString style = !styleKey_.isEmpty() && project.findStyle(styleKey_) ? styleKey_ : project.onAirStyleId;
 	Slot &free = destination_ == obs_scene_get_source(a_.scene) ? b_ : a_;
-	free.built = scenes::build(free.scene, cache_, project, project.onAirId, project.onAirStyleId, false);
+	free.built = scenes::build(free.scene, cache_, project, project.onAirId, style, false);
 	scenes::releaseUnused(cache_, a_.built.keys + b_.built.keys);
 	transitionTo(obs_scene_get_source(free.scene), cut);
-	if (const Timer *t = project.find(project.onAirId))
+	if (const Timer *t = project.find(project.onAirId); t && styleKey_.isEmpty())
 		blog(LOG_INFO, "[time-manager] TAKE: %s", t->name.toUtf8().constData());
 }
 
@@ -276,7 +280,7 @@ void ChannelRenderer::reset()
 void ChannelRenderer::shutdown()
 {
 	settle_.stop();
-	timersource::setTransition(nullptr);
+	timersource::setTransition(styleKey_, nullptr);
 	unwatchOrigin();
 	swapPending_ = false;
 	if (transition_) {

@@ -25,7 +25,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include "controller/timer-controller.hpp"
 #include "obs/board.hpp"
-#include "obs/channel-renderer.hpp"
+#include "obs/channel-hub.hpp"
 #include "obs/element-source.hpp"
 #include "obs/integration.hpp"
 #include "obs/remote.hpp"
@@ -51,7 +51,7 @@ using timemanager::TimerController;
 
 constexpr const char *kDockId = "yearnorth-timemanager-dock";
 QPointer<TimerController> controller;
-QPointer<timemanager::ChannelRenderer> renderer;
+QPointer<timemanager::ChannelHub> renderer;
 QPointer<timemanager::TimerDock> dock;
 QPointer<QTimer> saveSoon;
 bool registered = false;
@@ -170,11 +170,11 @@ bool obs_module_load(void)
 	timemanager::elementsource::registerSource();
 	timemanager::timersource::registerSource();
 	controller = new TimerController;
-	renderer = new timemanager::ChannelRenderer(controller, controller);
-	QObject::connect(controller, &TimerController::onAirChanged, renderer, &timemanager::ChannelRenderer::showOnAir);
-	QObject::connect(controller, &TimerController::stateChanged, renderer, &timemanager::ChannelRenderer::refresh);
+	renderer = new timemanager::ChannelHub(controller, controller);
+	QObject::connect(controller, &TimerController::onAirChanged, renderer, &timemanager::ChannelHub::showOnAir);
+	QObject::connect(controller, &TimerController::stateChanged, renderer, &timemanager::ChannelHub::refresh);
 	QObject::connect(controller, &TimerController::transitionChosen, renderer,
-			 &timemanager::ChannelRenderer::followTransition);
+			 &timemanager::ChannelHub::followTransition);
 	dock = new timemanager::TimerDock(controller);
 	dock->setRenderer(renderer);
 	if (!obs_frontend_add_dock_by_id(kDockId, obs_module_text("TimeManager.DockTitle"), dock)) {

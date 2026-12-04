@@ -90,6 +90,16 @@ ElementView element(const QString &styleId, ElementKind kind, const QString &tim
 	return v;
 }
 
+QVector<StyleName> styles()
+{
+	std::lock_guard<std::mutex> lock(mutex);
+	QVector<StyleName> out;
+	out.reserve(shown.styles.size());
+	for (const Style &style : shown.styles)
+		out.push_back({style.id, style.name});
+	return out;
+}
+
 void setMessagePlaceholder(const QString &text)
 {
 	std::lock_guard<std::mutex> lock(mutex);

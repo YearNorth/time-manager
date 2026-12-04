@@ -1,22 +1,48 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 YearNorth
 #include "obs/timer-source.hpp"
+#include "obs/board.hpp"
 
 #include <obs-module.h>
+
+#include <QHash>
 
 #include <mutex>
 
 namespace timemanager::timersource {
 
 namespace {
-std::mutex mutex;
-obs_weak_source_t *current = nullptr;
+struct Instance {
+	obs_source_t *source = nullptr;
+	QString style; // Empty: Follow Rundown.
+};
 
-// A strong reference to the transition, or nullptr; the caller releases it.
-obs_source_t *transition()
+std::mutex mutex;
+QHash<QString, obs_weak_source_t *> transitions; // By style key; "" is the Rundown's channel.
+QSet<Instance *> instances;                      // Every live source.
+
+// A strong reference to the transition a source of `style` draws, or nullptr; the caller releases
+// it. A style without a channel of its own (yet) draws the Rundown's.
+obs_source_t *transitionFor(Instance *instance)
 {
 	std::lock_guard<std::mutex> lock(mutex);
-	return current ? obs_weak_source_get_source(current) : nullptr;
+	obs_weak_source_t *weak = transitions.value(instance->style, nullptr);
+	if (!weak)
+		weak = transitions.value(QString(), nullptr);
+	return weak ? obs_weak_source_get_source(weak) : nullptr;
+}
+
+QString styleOf(Instance *instance)
+{
+	std::lock_guard<std::mutex> lock(mutex);
+	return instance->style;
+}
+
+void setStyle(Instance *instance, obs_data_t *settings)
+{
+	const QString style = QString::fromUtf8(obs_data_get_string(settings, styleSetting));
+	std::lock_guard<std::mutex> lock(mutex);
+	instance->style = style;
 }
 
 uint32_t canvasWidth()
@@ -36,12 +62,58 @@ const char *getName(void *)
 	return obs_module_text("Source.Timer");
 }
 
-void *create(obs_data_t *, obs_source_t *source)
+void *create(obs_data_t *settings, obs_source_t *source)
 {
-	return source; // No state of its own: every TimeManager source shows the same channel.
+	auto *instance = new Instance;
+	instance->source = source;
+	instance->style = QString::fromUtf8(obs_data_get_string(settings, styleSetting));
+	std::lock_guard<std::mutex> lock(mutex);
+	instances.insert(instance);
+	return instance;
 }
 
-void destroy(void *) {}
+void destroy(void *data)
+{
+	auto *instance = static_cast<Instance *>(data);
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		instances.remove(instance);
+	}
+	delete instance;
+}
+
+void update(void *data, obs_data_t *settings)
+{
+	setStyle(static_cast<Instance *>(data), settings);
+}
+
+void getDefaults(obs_data_t *settings)
+{
+	obs_data_set_default_string(settings, styleSetting, "");
+}
+
+obs_properties_t *getProperties(void *data)
+{
+	obs_properties_t *props = obs_properties_create();
+	obs_property_t *list = obs_properties_add_list(props, styleSetting, obs_module_text("Source.Style"),
+						       OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+	obs_property_list_add_string(list, obs_module_text("Source.Style.Rundown"), "");
+	const QString chosen = data ? styleOf(static_cast<Instance *>(data)) : QString();
+	bool known = false;
+	for (const board::StyleName &style : board::styles()) {
+		obs_property_list_add_string(list, style.name.toUtf8().constData(), style.id.toUtf8().constData());
+		known = known || style.id == chosen;
+	}
+	// A style deleted since: listed, greyed, so the choice does not change by itself; the source
+	// shows the Rundown's style meanwhile.
+	if (!chosen.isEmpty() && !known) {
+		const size_t at = obs_property_list_add_string(list, obs_module_text("Source.Style.Missing"),
+							       chosen.toUtf8().constData());
+		obs_property_list_item_disable(list, at, true);
+	}
+	obs_property_set_long_description(list, obs_module_text("Source.Style.Tip"));
+	return props;
+}
 
 uint32_t getWidth(void *)
 {
@@ -53,9 +125,9 @@ uint32_t getHeight(void *)
 	return canvasHeight();
 }
 
-void videoRender(void *, gs_effect_t *)
+void videoRender(void *data, gs_effect_t *)
 {
-	if (obs_source_t *t = transition()) {
+	if (obs_source_t *t = transitionFor(static_cast<Instance *>(data))) {
 		obs_source_video_render(t);
 		obs_source_release(t);
 	}
@@ -65,8 +137,9 @@ void videoRender(void *, gs_effect_t *)
 // source is: as for a nested scene.
 void enumActive(void *data, obs_source_enum_proc_t callback, void *param)
 {
-	if (obs_source_t *t = transition()) {
-		callback(static_cast<obs_source_t *>(data), t, param);
+	auto *instance = static_cast<Instance *>(data);
+	if (obs_source_t *t = transitionFor(instance)) {
+		callback(instance->source, t, param);
 		obs_source_release(t);
 	}
 }
@@ -81,6 +154,9 @@ void registerSource()
 	info.get_name = getName;
 	info.create = create;
 	info.destroy = destroy;
+	info.update = update;
+	info.get_defaults = getDefaults;
+	info.get_properties = getProperties;
 	info.get_width = getWidth;
 	info.get_height = getHeight;
 	info.video_render = videoRender;
@@ -89,12 +165,23 @@ void registerSource()
 	obs_register_source(&info);
 }
 
-void setTransition(obs_source_t *t)
+void setTransition(const QString &styleKey, obs_source_t *t)
 {
 	obs_weak_source_t *weak = t ? obs_source_get_weak_source(t) : nullptr;
 	std::lock_guard<std::mutex> lock(mutex);
-	obs_weak_source_release(current);
-	current = weak;
+	obs_weak_source_release(transitions.take(styleKey));
+	if (weak)
+		transitions.insert(styleKey, weak);
+}
+
+QSet<QString> wantedStyles()
+{
+	std::lock_guard<std::mutex> lock(mutex);
+	QSet<QString> out;
+	for (const Instance *instance : std::as_const(instances))
+		if (!instance->style.isEmpty())
+			out.insert(instance->style);
+	return out;
 }
 
 } // namespace timemanager::timersource

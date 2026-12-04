@@ -31,6 +31,13 @@ struct ElementView {
 };
 // With preview, the name and the message show sample texts when they have none (the editor).
 ElementView element(const QString &styleId, ElementKind kind, const QString &timerId, bool preview, const Now &now);
+// The styles as last published, id and name in order: for the source's properties, read on any
+// thread without waiting for Qt.
+struct StyleName {
+	QString id;
+	QString name;
+};
+QVector<StyleName> styles();
 // The sample message of the editor's preview, in OBS's language.
 void setMessagePlaceholder(const QString &text);
 

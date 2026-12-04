@@ -16,7 +16,7 @@ class QPushButton;
 
 namespace timemanager {
 
-class ChannelRenderer;
+class ChannelHub;
 class StyleEditor;
 class TakeBar;
 class TimerTable;
@@ -38,7 +38,7 @@ public:
 	// OBS is closing: the editor and its preview go at once, before libobs.
 	void shutdown();
 	// The channel's renderer: the transition bar follows it.
-	void setRenderer(ChannelRenderer *renderer);
+	void setRenderer(ChannelHub *renderer);
 	// OBS's transitions or its chosen one changed: the transition list follows.
 	void refreshTransition();
 
@@ -67,7 +67,7 @@ private:
 	QComboBox *transition_ = nullptr; // Follow Program, or one of OBS's transitions.
 	TakeBar *progress_ = nullptr;
 	QTimer *progressTimer_ = nullptr;
-	QPointer<ChannelRenderer> renderer_;
+	QPointer<ChannelHub> renderer_;
 	QPushButton *messageButton_ = nullptr; // The bubble in the header.
 	QFrame *messagePopup_ = nullptr;
 	QLineEdit *message_ = nullptr;

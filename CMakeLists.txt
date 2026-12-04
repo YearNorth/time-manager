@@ -3,7 +3,7 @@
 # Same build as EasyMatrix and QuickOverlay: no Xcode, no plugin template. macOS arm64 links to the
 # OBS.app installed on this Mac; Windows x64/ARM64 is cross-compiled with clang-cl (cmake/*-clang-cl.cmake).
 cmake_minimum_required(VERSION 3.24)
-project(time-manager VERSION 1.1.1 LANGUAGES CXX)
+project(time-manager VERSION 1.2.0 LANGUAGES CXX)
 # The OBS release this plugin is built and verified against (same as EasyMatrix).
 set(TIMEMANAGER_TESTED_OBS "33.0.1")
 
@@ -75,6 +75,7 @@ add_library(time-manager MODULE
   src/obs/timer-source.cpp src/obs/timer-source.hpp
   src/obs/element-source.cpp src/obs/element-source.hpp
   src/obs/element-scene.cpp src/obs/element-scene.hpp
+  src/obs/channel-hub.cpp src/obs/channel-hub.hpp
   src/obs/channel-renderer.cpp src/obs/channel-renderer.hpp
   src/obs/integration.cpp src/obs/integration.hpp
   src/obs/remote.cpp src/obs/remote.hpp lib/obs-websocket-api.h
