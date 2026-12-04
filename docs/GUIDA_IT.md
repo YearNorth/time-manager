@@ -136,7 +136,7 @@ Si sceglie solo il tipo: la **durata** è sempre quella delle transizioni di OBS
 
 Con **FlyingLayers**, tra due timer con lo **stesso stile** il messaggio e l'orologio restano fermi, mentre nome e tempo escono ed entrano con gli effetti di FlyingLayers. Tra stili diversi tutti gli elementi escono ed entrano.
 
-Con **EasyMatrix** il timer va solo sulle uscite la cui scena contiene la sorgente TimeManager: per esempio sul monitor del relatore, ma non sul LED wall. TimeManager offre a EasyMatrix anche un'interfaccia per includere un timer nei suoi preset e mandarlo in onda con il TAKE delle uscite ([INTEGRATION.md](INTEGRATION.md)); finché EasyMatrix non la usa, TimeManager funziona da solo.
+Con **EasyMatrix** il timer va solo sulle uscite la cui scena contiene la sorgente TimeManager: per esempio sul monitor del relatore, ma non sul LED wall. TimeManager offre a EasyMatrix anche un'interfaccia per includere un timer nei suoi preset e mandarlo in onda con il TAKE delle uscite ([INTEGRATION.md](INTEGRATION.md)): la usa EasyMatrix 2.2.0 o successivo. Senza EasyMatrix, TimeManager funziona da solo.
 
 ## 10. Hotkey
 
@@ -159,7 +159,7 @@ Chiudi OBS e cancella `time-manager.plugin` (macOS) o la cartella `time-manager`
 - Un solo timer in onda alla volta.
 - Tra due stili diversi gli elementi non volano da una posizione all'altra: escono ed entrano.
 - Nessun controllo dal telefono proprio: si usano pannello, hotkey o un comando da remoto via obs-websocket (sezione 10).
-- L'interfaccia per i preset di EasyMatrix c'è, ma EasyMatrix non la usa ancora: i timer nei preset arriveranno con un aggiornamento di EasyMatrix. Nessun collegamento con MultiMonitor.
+- I timer nei preset di EasyMatrix richiedono EasyMatrix 2.2.0 o successivo (sezione 9). Nessun collegamento con MultiMonitor.
 - Le durate arrivano a 23:59:59; «Fino a un orario» usa solo l'ora del giorno, non la data.
 - I testi sono disegnati da TimeManager con i caratteri installati nel sistema: lo stesso carattere può apparire leggermente diverso tra macOS e Windows.
 

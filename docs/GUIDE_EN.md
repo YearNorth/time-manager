@@ -136,7 +136,7 @@ Only the kind is chosen: the **duration** is always OBS's. TimeManager uses a pr
 
 With **FlyingLayers**, between two timers with the **same style** the message and the clock stay still, while name and time leave and enter with FlyingLayers's effects. Between different styles every element leaves and enters.
 
-With **EasyMatrix** the timer goes only to the outputs whose scene contains the TimeManager source: for example the speaker's monitor, but not the LED wall. TimeManager also offers EasyMatrix an interface to include a timer in its presets and put it on air with the outputs' TAKE ([INTEGRATION.md](INTEGRATION.md)); until EasyMatrix uses it, TimeManager works on its own.
+With **EasyMatrix** the timer goes only to the outputs whose scene contains the TimeManager source: for example the speaker's monitor, but not the LED wall. TimeManager also offers EasyMatrix an interface to include a timer in its presets and put it on air with the outputs' TAKE ([INTEGRATION.md](INTEGRATION.md)): EasyMatrix 2.2.0 or later uses it. Without EasyMatrix, TimeManager works on its own.
 
 ## 10. Hotkeys
 
@@ -159,7 +159,7 @@ Close OBS and delete `time-manager.plugin` (macOS) or the `time-manager` folder 
 - One timer on air at a time.
 - Between two different styles the elements do not fly from one position to the other: they leave and enter.
 - No phone control of its own: use the panel, the hotkeys or a remote control through obs-websocket (section 10).
-- The interface for EasyMatrix's presets is there, but EasyMatrix does not use it yet: timers in presets will come with an EasyMatrix update. No link with MultiMonitor.
+- Timers in EasyMatrix's presets need EasyMatrix 2.2.0 or later (section 9). No link with MultiMonitor.
 - Durations go up to 23:59:59; "Until a time of day" uses the time of day only, not the date.
 - Texts are drawn by TimeManager with the fonts installed on the system: the same font may look slightly different on macOS and Windows.
 

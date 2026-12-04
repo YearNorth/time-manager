@@ -1,16 +1,34 @@
 # TimeManager · compatibilità / compatibility
 
-Versione / version 1.1.1 · 3 dicembre 2026
+Versione / version 1.1.1 · 4 dicembre 2026
 
-| Sistema / System | Pacchetto / Package | Stato / Status |
-| --- | --- | --- |
-| macOS 13+ Apple Silicon, OBS 33.0.1 arm64 | `macOS-arm64` | Compilato contro OBS 33.0.1 e provato in OBS sul Mac di sviluppo: TAKE e Clear con Dissolvenza e FlyingLayers 0.4.3, stili ed editor, messaggio, ripresa di un timer in corso dopo il riavvio; test del modello superati. Velocità del timer (0.2.0) verificata dai test automatici e provata in OBS sul Mac di sviluppo. Comandi da remoto (1.1.0): ogni richiesta del vendor `TimeManager`, i codici d'errore e l'evento `StateChanged` provati con `scripts/remote-test.mjs` contro OBS 33.0.1 e obs-websocket 5.7.6 sul Mac di sviluppo (42 controlli superati). Firma ad hoc, non notarizzato. / Built against OBS 33.0.1 and tried in OBS on the development Mac: TAKE and Clear with Fade and FlyingLayers 0.4.3, styles and editor, message, a running timer picked up after a restart; model tests pass. Timer speed (0.2.0) checked by the automated tests and tried in OBS on the development Mac. Remote commands (1.1.0): every request of the vendor `TimeManager`, the error codes and the `StateChanged` event tried with `scripts/remote-test.mjs` against OBS 33.0.1 and obs-websocket 5.7.6 on the development Mac (42 checks passed). Ad hoc signature, not notarized. |
-| Windows 10/11 x64, OBS 33.0.1 x64 | `Windows-x64` | Compilato dal Mac (clang-cl); la DLL è verificata con `check-windows-dll.sh` (architettura, entry point, versione, ogni funzione importata presente nelle DLL di OBS 33.0.1). Provato su un PC Windows con OBS 33.0.1 x64 (1.1.0): pannello e sorgente, comandi da remoto via obs-websocket. Senza firma Authenticode. / Cross-built from the Mac; the DLL is checked with `check-windows-dll.sh`. Tried on a Windows PC with OBS 33.0.1 x64 (1.1.0): panel and source, remote commands through obs-websocket. No Authenticode signature. |
-| Windows ARM, OBS 33.0.1 ARM64 nativo | `Windows-arm64` | Compilato e verificato come x64 (`check-windows-dll.sh`), non ancora provato su un PC Windows ARM. / Built and checked as x64 (`check-windows-dll.sh`), not yet tried on a Windows ARM PC. |
-| Mac Intel, Linux | — | Nessun pacchetto. / No package. |
+OBS di riferimento / reference OBS: **33.0.1**.
 
-Il target macOS 13 non è un collaudo di ogni versione dalla 13 in poi. Per Windows ARM64 la verifica statica della DLL non sostituisce una prova su un PC: segnala a info@yearnorth.com ogni problema, con il log di OBS.
+Livelli di prova / test levels: **provato su hardware** (macchina vera, prodotto usato in OBS) · **provato in emulazione** (macchina virtuale o emulazione) · **verifica statica** (pacchetto controllato senza avviarlo) · **non provato**. / **tried on hardware** (real machine, product used in OBS) · **tried in emulation** (virtual machine or emulation) · **static check** (package checked without running it) · **not tried**.
 
-The macOS 13 target is not a test of every version from 13 on. For Windows ARM64 the static DLL check does not replace a test on a PC: report any problem to info@yearnorth.com, with the OBS log.
+## Sistemi / Systems
 
-Test automatici / automated tests (`ctest --test-dir build-release-mac`): formati del tempo, conto alla rovescia, cronometro, fino a un orario e orologio, pausa e ±1 minuto, fasi e colori, stili, TAKE e Clear, salvataggio e ripresa di un timer in corso, velocità (nessun salto al cambio, limiti, tempo reale, ripresa alla sua velocità dopo un riavvio, progetti della 0.1.0).
+| Sistema / System | Pacchetto / Package | Prova / Tested | Note / Notes |
+| --- | --- | --- | --- |
+| macOS 13+ Apple Silicon, OBS 33.0.1 arm64 | `TimeManager-1.1.1-macOS-arm64.zip` | **provato su hardware** / **tried on hardware** | Provato in OBS sul Mac di sviluppo: TAKE e Clear con Dissolvenza e FlyingLayers, stili ed editor, messaggio, velocità, ripresa di un timer in corso dopo il riavvio. / Tried in OBS on the development Mac: TAKE and Clear with Fade and FlyingLayers, styles and editor, message, speed, a running timer picked up after a restart. |
+| Windows 10/11 x64, OBS 33.0.1 x64 | `TimeManager-1.1.1-Windows-x64.zip` | **provato su hardware** / **tried on hardware** | Provato dall'autore su un PC Windows x64 con OBS 33.0.1, nessun problema (dicembre 2026). / Tried by the author on a Windows x64 PC with OBS 33.0.1, no problems (December 2026). DLL verificata con `check-windows-dll.sh`. / DLL checked with `check-windows-dll.sh`. |
+| Windows ARM, OBS 33.0.1 ARM64 nativo / native | `TimeManager-1.1.1-Windows-arm64.zip` | **verifica statica** / **static check** | `check-windows-dll.sh`: architettura, entry point, versione, funzioni importate presenti nelle DLL di OBS 33.0.1. / architecture, entry point, version, imported functions present in OBS 33.0.1's DLLs. |
+| Mac Intel, Linux | — | — | Nessun pacchetto. / No package. |
+
+## Funzioni provate a parte / Features tried separately
+
+| Funzione / Feature | macOS | Windows x64 | Windows ARM64 |
+| --- | --- | --- | --- |
+| Comandi da remoto / Remote commands (obs-websocket 5.7.6) | **provato su hardware** / **tried on hardware**: `scripts/remote-test.mjs`, 42 controlli / 42 checks | **non provato** / **not tried** | **non provato** / **not tried** |
+
+## Limiti / Limits
+
+- Il target macOS 13 non è un collaudo di ogni versione dalla 13 in poi. / The macOS 13 target is not a test of every version from 13 on.
+- Con un OBS diverso da quello di riferimento il plugin può non caricarsi: ABI e versione di Qt possono cambiare. / With an OBS other than the reference one the plugin may not load: ABI and Qt version can change.
+- Firma: Mac ad hoc, non notarizzato; Windows senza Authenticode. / Signature: Mac ad hoc, not notarized; Windows without Authenticode.
+
+## Test automatici / Automated tests
+
+`ctest --test-dir build-release-mac`: formati del tempo, conto alla rovescia, cronometro, fino a un orario e orologio, pausa e ±1 minuto, fasi e colori, stili, TAKE e Clear, salvataggio e ripresa di un timer in corso, velocità. / time formats, countdown, stopwatch, until a time of day and clock, pause and ±1 minute, phases and colours, styles, TAKE and Clear, saving and resuming a running timer, speed.
+
+Un problema su un sistema non provato? Scrivi a info@yearnorth.com con il log di OBS. / A problem on a system not tried? Write to info@yearnorth.com with the OBS log.

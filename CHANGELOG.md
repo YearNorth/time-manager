@@ -13,14 +13,14 @@
 - **Comandi da remoto via obs-websocket** (quello di OBS, nessuna porta nuova): il vendor `TimeManager` offre `GetVersion`, `GetState`, `Prepare`, `Take`, `Clear`, `Start`, `Pause`, `Reset`, `Adjust`, `SetRate` e `SetMessage`, e l'evento `StateChanged` con lo stato completo, al massimo uno ogni 100 ms. Ogni richiesta fa quello che fa il clic nel pannello. Dettagli in `docs/INTEGRATION.md`. Chi ha la password di obs-websocket può mandare in onda i timer.
 - Lo stato (`time_manager_state`, `GetState`, `StateChanged`) porta anche il tempo di ogni timer (velocità, durata, tempo passato, ora di partenza della corsa, soglie), il messaggio e l'ora di OBS: un pannello remoto mostra il tempo senza chiedere di continuo. Interfaccia sempre alla versione 1.
 - Senza obs-websocket, o con il suo server spento, TimeManager funziona come prima.
-- Provato su un PC Windows x64 (pannello, sorgente e comandi da remoto); il pacchetto Windows ARM64 non è ancora provato su un PC.
+- Provato su un PC Windows x64 con OBS 33.0.1 (pannello e sorgente); i comandi da remoto non sono ancora provati su Windows, e il pacchetto Windows ARM64 non è provato su un PC.
 
 ---
 
 - **Remote commands through obs-websocket** (OBS's own, no new port): the vendor `TimeManager` offers `GetVersion`, `GetState`, `Prepare`, `Take`, `Clear`, `Start`, `Pause`, `Reset`, `Adjust`, `SetRate` and `SetMessage`, and the event `StateChanged` with the whole state, at most one every 100 ms. Every request does what the click in the panel does. Details in `docs/INTEGRATION.md`. Whoever has the obs-websocket password can put timers on air.
 - The state (`time_manager_state`, `GetState`, `StateChanged`) also carries each timer's time (speed, duration, time gone, start of the run, thresholds), the message and OBS's clock: a remote panel shows the time without asking all the time. The interface is still version 1.
 - Without obs-websocket, or with its server off, TimeManager works as before.
-- Tried on a Windows x64 PC (panel, source and remote commands); the Windows ARM64 package is not tried on a PC yet.
+- Tried on a Windows x64 PC with OBS 33.0.1 (panel and source); remote commands are not tried on Windows yet, and the Windows ARM64 package is not tried on a PC.
 
 ## 1.0.0 — 1 dicembre 2026 · Versione stabile / Stable release
 
