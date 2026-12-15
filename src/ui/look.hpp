@@ -50,8 +50,9 @@ extern const char *pause;
 
 // Text colour, and a faint version for disabled buttons.
 QIcon lineIcon(const char *body);
-// For a checkable button: grey when off, white when on (on the button's red).
-QIcon toggleIcon(const char *body);
+// The icon in one colour (a faint one when disabled): for a button whose colour says a state, such
+// as the Push Message's eye, grey while hidden and white on red while on air.
+QIcon tintedIcon(const char *body, const QColor &color);
 // Square 26 x 26 icon button, fixed in the style sheet too, so no theme can stretch it.
 QPushButton *iconButton(const char *body, const QString &description, const QString &fallbackText);
 // Re-reads the style sheet after a property the sheet selects on has changed.

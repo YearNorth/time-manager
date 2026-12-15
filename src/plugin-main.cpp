@@ -129,8 +129,16 @@ void on_frontend_event(enum obs_frontend_event event, void *)
 {
 	// Scenes and sources of the outgoing collection are let go at CLEANUP, as QuickOverlay does; at
 	// EXIT everything of ours is released before libobs checks that nothing is held.
-	if (renderer && event == OBS_FRONTEND_EVENT_SCENE_COLLECTION_CLEANUP)
-		renderer->reset();
+	if (event == OBS_FRONTEND_EVENT_SCENE_COLLECTION_CLEANUP) {
+		if (renderer)
+			renderer->reset();
+		// The outgoing collection is saved already. Forget its timers and hotkeys: OBS does not
+		// call the load for a new collection, and it saved the outgoing timers into it.
+		if (controller)
+			controller->forgetProject();
+		for (const auto &c : commands)
+			obs_hotkey_load(c.id, nullptr);
+	}
 	// As EasyMatrix's TAKE: the transition chosen in OBS.
 	// The panel's transition, or the Program's (chosen in OBS) with Follow Program.
 	const bool transitions = event == OBS_FRONTEND_EVENT_TRANSITION_CHANGED ||

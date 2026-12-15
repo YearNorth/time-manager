@@ -242,7 +242,6 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	// The Push Message's bubble, red while the message is on air.
 	messageButton_ = look::iconButton(look::icon::message, text("Dock.Message.Button.Tip"), QStringLiteral("M"));
 	messageButton_->setObjectName("showMessage");
-	messageButton_->setCheckable(true);
 	header->addWidget(reset_);
 	header->addWidget(minus_);
 	header->addWidget(plus_);
@@ -284,9 +283,11 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 	message_->setMinimumWidth(240);
 	showMessage_ = look::iconButton(look::icon::eye, text("Dock.Message.Show.Tip"), QStringLiteral("o"));
 	showMessage_->setParent(messagePopup_);
-	showMessage_->setIcon(look::toggleIcon(look::icon::eye));
+	showMessage_->setIcon(look::tintedIcon(look::icon::eye, look::muted));
 	showMessage_->setObjectName("showMessage");
-	showMessage_->setCheckable(true);
+	// Neither the eye nor the bubble is a checkable button: a checkable button can be flipped by
+	// macOS's accessibility (and VoiceOver) without its click, so it showed "on air" while the
+	// message was not. The state is the "onAir" style property, set from the message itself.
 	messageRow->addWidget(message_, 1);
 	messageRow->addWidget(showMessage_);
 	popupColumn->addLayout(messageRow);
@@ -393,13 +394,13 @@ TimerDock::TimerDock(TimerController *controller, QWidget *parent) : QWidget(par
 		controller_->setMessageVisible(!message_->text().trimmed().isEmpty());
 	};
 	connect(message_, &QLineEdit::returnPressed, this, showTyped);
-	connect(showMessage_, &QPushButton::clicked, this, [this, showTyped](bool checked) {
+	connect(showMessage_, &QPushButton::clicked, this, [this, showTyped] {
 		if (!controller_)
 			return;
-		if (checked)
-			showTyped();
-		else
+		if (controller_->project().message.visible)
 			controller_->setMessageVisible(false);
+		else
+			showTyped();
 		refresh();
 	});
 	connect(controller, &TimerController::stateChanged, this, &TimerDock::refresh);
@@ -458,14 +459,13 @@ void TimerDock::refresh()
 	clear_->setEnabled(!project.onAirId.isEmpty());
 
 	const auto &message = project.message;
-	showMessage_->setChecked(message.visible);
-	{
-		// Checked shows it red; a click only opens the small window.
-		const QSignalBlocker block(messageButton_);
-		messageButton_->setChecked(message.visible);
-		messageButton_->setToolTip(message.visible ? text("Dock.Message.OnAir.Tip").arg(message.text)
-							   : text("Dock.Message.Button.Tip"));
-	}
+	// Red while the message is on air; a click on the bubble only opens the small window.
+	const QString onAir = message.visible ? QStringLiteral("true") : QStringLiteral("false");
+	look::setStyleProperty(showMessage_, "onAir", onAir);
+	look::setStyleProperty(messageButton_, "onAir", onAir);
+	showMessage_->setIcon(look::tintedIcon(look::icon::eye, message.visible ? QColor(Qt::white) : look::muted));
+	messageButton_->setToolTip(message.visible ? text("Dock.Message.OnAir.Tip").arg(message.text)
+						   : text("Dock.Message.Button.Tip"));
 	const QString tip = text(message.visible ? "Dock.Message.Hide.Tip" : "Dock.Message.Show.Tip");
 	showMessage_->setToolTip(tip);
 	showMessage_->setAccessibleName(tip);

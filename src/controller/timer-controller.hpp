@@ -23,6 +23,10 @@ public:
 	const Project &project() const { return project_; }
 	Now now() const;
 	void loadProject(const Project &project);
+	// The scene collection is going: back to the default timers, nothing on air, nothing saved. A
+	// collection with TimeManager's data loads them right after; a new collection (OBS does not
+	// call the load for it) starts from the defaults instead of the outgoing collection's timers.
+	void forgetProject();
 
 	// The selected timer: the panel's commands and hotkeys act on it, and TAKE puts it on air.
 	const Timer *selected() const { return project_.find(project_.selectedId); }

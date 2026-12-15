@@ -112,6 +112,7 @@ struct Text {
 
 
 struct ElementSource {
+	obs_source_t *source = nullptr;
 	// What it shows: set at creation, never changed (another element is another source).
 	QString styleId;
 	ElementKind kind = ElementKind::Time;
@@ -126,9 +127,10 @@ struct ElementSource {
 	Text text;
 };
 
-void *create(obs_data_t *settings, obs_source_t *)
+void *create(obs_data_t *settings, obs_source_t *source)
 {
 	auto *s = new ElementSource;
+	s->source = source;
 	s->styleId = QString::fromUtf8(obs_data_get_string(settings, "style"));
 	s->kind = ElementKind(std::clamp(int(obs_data_get_int(settings, "kind")), 0, elementKinds - 1));
 	s->timerId = QString::fromUtf8(obs_data_get_string(settings, "timer"));
@@ -144,6 +146,12 @@ void destroy(void *data)
 void tick(void *data, float)
 {
 	auto *s = static_cast<ElementSource *>(data);
+	// Only while it is shown: the scene that left, the other styles' scenes not on air, a timer
+	// prepared but not shown do no work. Measured: a 300 px time costs ~0.6 ms to draw (1.5 ms at
+	// 600 px, a 4K canvas), and every element changed in the same frame at each new second. Shown
+	// again, it is brought up to date here, in the tick before the frame is drawn.
+	if (!obs_source_showing(s->source))
+		return;
 	const auto v = board::element(s->styleId, s->kind, s->timerId, s->preview, board::now());
 	obs_video_info video{};
 	if (!v.found || !obs_get_video_info(&video) || v.styleWidth <= 0 || v.styleHeight <= 0) {

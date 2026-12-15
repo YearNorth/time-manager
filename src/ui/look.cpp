@@ -64,8 +64,8 @@ QPushButton[iconOnly="true"] { padding: 0; min-width: 24px; max-width: 24px; min
 #take { font-weight: 700; }
 #take:enabled { background: #e0393a; border-color: #e0393a; color: white; }
 #take:enabled:hover { background: #ef4a4b; }
-#showMessage:checked { background: #e0393a; border-color: #e0393a; }
-#showMessage:checked:hover { background: #ef4a4b; }
+#showMessage[onAir="true"] { background: #e0393a; border-color: #e0393a; }
+#showMessage[onAir="true"]:hover { background: #ef4a4b; }
 #sectionTitle { font-weight: 600; }
 QTabWidget::pane { border: 1px solid #3f424e; border-radius: 4px; top: -1px; }
 QTabBar::tab { background: transparent; color: #a0a3b4; border: 1px solid #3f424e; padding: 4px 12px; min-height: 18px; }
@@ -139,15 +139,14 @@ QIcon lineIcon(const char *body)
 	return result;
 }
 
-QIcon toggleIcon(const char *body)
+QIcon tintedIcon(const char *body, const QColor &color)
 {
 	QIcon result;
-	const auto off = svgPixmap(body, muted);
-	if (off.isNull())
+	const auto normal = svgPixmap(body, color);
+	if (normal.isNull())
 		return result;
-	result.addPixmap(off, QIcon::Normal, QIcon::Off);
-	result.addPixmap(svgPixmap(body, Qt::white), QIcon::Normal, QIcon::On);
-	result.addPixmap(svgPixmap(body, faint), QIcon::Disabled, QIcon::Off);
+	result.addPixmap(normal, QIcon::Normal);
+	result.addPixmap(svgPixmap(body, faint), QIcon::Disabled);
 	return result;
 }
 

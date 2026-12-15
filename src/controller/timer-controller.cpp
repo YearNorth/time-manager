@@ -26,6 +26,12 @@ void TimerController::loadProject(const Project &project)
 	Q_EMIT onAirChanged(true);
 }
 
+void TimerController::forgetProject()
+{
+	project_ = Project::defaults();
+	changed(false);
+}
+
 void TimerController::take()
 {
 	if (!project_.take(now()))

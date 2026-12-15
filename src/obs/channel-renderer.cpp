@@ -45,6 +45,10 @@ bool ChannelRenderer::ensure()
 		obs_transition_set_size(transition_, video.base_width, video.base_height);
 	destination_ = obs_scene_get_source(empty_);
 	obs_transition_set(transition_, destination_);
+	// Shown for as long as the channel has it, and with it the scene it shows: its elements draw
+	// only while shown. The sources that draw the channel show it too, but OBS asks them for it
+	// only when they are shown, and the channel may have been made after.
+	obs_source_inc_showing(transition_);
 	timersource::setTransition(styleKey_, transition_);
 	return true;
 }
@@ -176,9 +180,11 @@ void ChannelRenderer::followTransition()
 	if (obs_get_video_info(&video))
 		obs_transition_set_size(t, video.base_width, video.base_height);
 	obs_transition_set(t, destination_);
+	obs_source_inc_showing(t);
 	obs_source_t *old = transition_;
 	transition_ = t;
 	timersource::setTransition(styleKey_, transition_);
+	obs_source_dec_showing(old);
 	obs_transition_clear(old);
 	obs_source_release(old);
 }
@@ -284,6 +290,7 @@ void ChannelRenderer::shutdown()
 	unwatchOrigin();
 	swapPending_ = false;
 	if (transition_) {
+		obs_source_dec_showing(transition_);
 		obs_transition_clear(transition_);
 		obs_source_release(transition_);
 		transition_ = nullptr;

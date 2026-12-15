@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.1 — 15 dicembre 2026 · Correzioni / Fixes
+
+- **Una collezione di scene nuova parte vuota**: prima ereditava i timer, i messaggi e le hotkey della collezione aperta prima, con lo stesso timer in onda. Per una collezione nuova OBS non chiede ai plugin di caricare niente, ma la salva subito, e TimeManager ci scriveva i timer che aveva ancora in memoria. Ora, quando OBS chiude una collezione, TimeManager torna al timer predefinito e libera le hotkey; una collezione che ha i suoi timer li ritrova come prima.
+- **Meno lavoro a ogni secondo**: un timer ridisegna il suo testo solo mentre è mostrato. Prima, a ogni cambio di secondo, venivano ridisegnati insieme anche i timer pronti e non in onda di ogni canale; a 4K costava fino a 1,5 ms per testo nello stesso fotogramma.
+- Il fumetto **Push Message** e l'occhio nella sua finestra sono rossi solo quando il messaggio è davvero in onda. Prima erano pulsanti a due stati, e uno strumento di accessibilità (per esempio VoiceOver) poteva farli diventare rossi senza mandare in onda il messaggio.
+- Provato in OBS sul Mac: TAKE fluidi con Dissolvenza da 1,5 s, nessun fotogramma saltato, comandi da remoto 42 controlli su 42. I pacchetti Windows hanno solo la verifica statica. Le collezioni esistenti restano valide.
+
+---
+
+- **A new scene collection starts empty**: before, it inherited the timers, message and hotkeys of the collection open before, with the same timer on air. For a new collection OBS asks the plugins to load nothing, but saves it at once, and TimeManager wrote into it the timers it still had in memory. Now, when OBS closes a collection, TimeManager goes back to the default timer and frees the hotkeys; a collection with timers of its own gets them back as before.
+- **Less work every second**: a timer draws its text only while it is shown. Before, at every new second, the ready timers not on air of every channel were drawn as well, all together; at 4K that cost up to 1.5 ms per text in the same frame.
+- The **Push Message** bubble and the eye in its window are red only when the message is really on air. Before, they were two-state buttons, and an accessibility tool (VoiceOver, for example) could turn them red without putting the message on air.
+- Tried in OBS on the Mac: smooth TAKEs with a 1.5 s Fade, no frame skipped, remote commands 42 checks out of 42. The Windows packages have only the static check. Existing collections stay valid.
+
 ## 1.2.0 — 4 dicembre 2026 · Stile nella sorgente / Style in the source
 
 - **Stile nelle proprietà della sorgente**: «Follow Rundown» (predefinito, come prima) oppure uno degli stili. Una sorgente con uno stile mostra ogni timer in quello stile: lo stesso timer può essere grande sul monitor del relatore e piccolo nello streaming, con un solo TAKE. Ogni stile scelto da una sorgente ha un suo canale, mosso dallo stesso TAKE e dallo stesso Clear; se lo stile viene eliminato la sorgente torna allo stile di ogni timer.
